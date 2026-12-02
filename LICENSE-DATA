@@ -4,12 +4,13 @@ Banjul Researcher curated dataset — Licence
 Copyright (c) 2026 Łukasz Szoszkiewicz.
 
 The CURATED DATASET of this project – comprising the corpus selection, the
-text read from the decisions (from their text layer or by OCR), the division
-of each decision into paragraphs with the paragraph numbers attached, the
-marking of the operative part, the normalised metadata, the findings of
-violation extracted from the operative parts, and the unofficial English
-machine translations of decisions published only in French (the "Curation")
-– is licensed under
+text read from the documents (from their text layer or by OCR, and cleaned of
+OCR artefacts), the division of each document into paragraphs with the
+paragraph numbers attached, the marking of the operative part, the normalised
+metadata, the findings of violation and the alleged articles, the themes, the
+links between citing and cited documents, the types of the resolutions, and
+the unofficial English machine translations of documents published only in
+French (the "Curation") – is licensed under
 
     Creative Commons Attribution-NonCommercial-ShareAlike 4.0
     International (CC BY-NC-SA 4.0)
@@ -19,8 +20,10 @@ You are free to share and adapt the material for non-commercial purposes,
 provided that you give appropriate credit, link to the licence, indicate if
 changes were made, and distribute your contributions under the same licence.
 
-This licence covers the Curation only. The decisions themselves are the work
-of the African Commission on Human and Peoples' Rights and the African Court
-on Human and Peoples' Rights (see NOTICE); this project grants no rights in
+This licence covers the Curation only. The decisions, general comments,
+guidelines, concluding observations and resolutions themselves are the work
+of the African Commission on Human and Peoples' Rights, the African Court on
+Human and Peoples' Rights and the African Committee of Experts on the Rights
+and Welfare of the Child (see NOTICE); this project grants no rights in
 them. The machine translations are unofficial and must not be quoted as the
 text of a decision.

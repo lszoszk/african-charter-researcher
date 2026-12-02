@@ -13,16 +13,17 @@ This project contains three distinct components, each under its own terms:
                     4.0 International (CC BY-NC-SA 4.0)
                     See:  LICENSE-DATA
                     Covers:  the paragraph text and numbering, metadata,
-                             extracted findings of violation and the
-                             unofficial machine translations (docs.json,
-                             p*.json).
+                             findings of violation, alleged articles,
+                             themes, citation links and the unofficial
+                             machine translations (docs.json, p*.json).
                     Copyright © 2026 Łukasz Szoszkiewicz.
 
   Source materials  Decisions of the African Commission on Human and
                     Peoples' Rights, and its general comments,
                     principles and guidelines and concluding observations,
                     from its library at
-                    https://achpr-library.uwazi.io, and judgments, rulings,
+                    https://achpr-library.uwazi.io, its resolutions, from
+                    its website at https://achpr.au.int, and judgments, rulings,
                     orders, advisory opinions and separate opinions of the
                     African Court on Human and Peoples' Rights, from AJUDATA
                     at https://ajudata.african-court.org, and decisions and
@@ -34,5 +35,6 @@ This project contains three distinct components, each under its own terms:
                     authoritative version.
 
 This project is not affiliated with or endorsed by the African Commission on
-Human and Peoples' Rights or the African Court on Human and Peoples' Rights.
+Human and Peoples' Rights, the African Court on Human and Peoples' Rights or
+the African Committee of Experts on the Rights and Welfare of the Child.
 It is a research aid, not legal advice.
