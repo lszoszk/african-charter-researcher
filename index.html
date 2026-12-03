@@ -395,7 +395,7 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
   .pnum { font-size: 20px; } .pmark { font-size: 24px; }
   .brand i { display: none; }
   .brand b { font-size: 20px; }
-  nav.views { margin-left: 0; width: 100%; gap: 18px; }
+  nav.views { margin-left: 0; width: 100%; gap: 6px 16px; flex-wrap: wrap; }
   .qrow label { display: none; }
   #q, .qrow label { font-size: 21px; }
   .hb { grid-template-columns: 104px minmax(0, 1fr) 54px; font-size: 14px; }
@@ -404,13 +404,41 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
   .prow { grid-template-columns: 44px minmax(0, 1fr); gap: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* save, copy with citation and the workspace, kept in this browser (as in UN-HRDB) */
+.ab.sv.on { color: var(--accent); border-color: var(--accent-edge); background: var(--accent-soft); }
+.pacts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; visibility: hidden; }
+.prow:hover .pacts, .prow:focus-within .pacts, .prow.target .pacts { visibility: visible; }
+@media (hover: none) { .pacts { visibility: visible; } .prow:not(.target) .pacts { display: none; } }
+nav.views .wsic { display: none; }
+@media (max-width: 480px) {  /* six views on one line of a phone: the workspace as a star with its count */
+  nav.views .wsl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  nav.views .wsic { display: inline; } nav.views { gap: 6px 14px; }
+}
+nav.views .wsn { display: inline-block; min-width: 1.5em; margin-left: 5px; padding: 0 4px; font: 500 10px/1.6 var(--f-mono); text-align: center; vertical-align: 2px; background: var(--accent); color: var(--paper); border-radius: 8px; }
+.toolbar .tsave { margin-left: auto; }
+.toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--bar) + 14px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(560px, calc(100vw - 32px));
+  display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: var(--ink); color: var(--paper); font-size: 14.5px; line-height: 1.45; box-shadow: 0 8px 24px rgba(20, 30, 26, .25); }
+.toast button { font: 500 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; background: transparent; color: inherit; border: 1px solid currentColor; padding: 4px 8px; cursor: pointer; flex: none; }
+.ws-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 0; border-block: 1px solid var(--rule); }
+.ws-bar .label { margin-right: 4px; }
+.ws-h { font: italic 500 20px/1.3 var(--f-display); text-transform: uppercase; letter-spacing: .02em; margin: 10px 0 0; }
+.wsi { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--rule-soft); }
+.wsi-h { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; }
+.wsi-h a, .wsi-h b { font-weight: 600; }
+.wsi-t { margin: 0; font-size: 16.5px; line-height: 1.6; max-width: 72ch; overflow-wrap: anywhere; }
+.wsi-c { margin: 0; font-size: 14.5px; color: var(--ink-2); max-width: 80ch; overflow-wrap: anywhere; }
+.wsi textarea { width: 100%; max-width: 72ch; min-height: 2.8em; resize: vertical; background: var(--card); border: 1px solid var(--rule); padding: 7px 10px; font: 400 15px/1.5 var(--f-body); color: var(--ink); }
+.wsi textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wss { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--rule-soft); }
+.wss > div:first-child { min-width: 0; flex: 1 1 320px; overflow-wrap: anywhere; }
 </style>
 <style>:root { padding-top: env(safe-area-inset-top, 0px); } img { max-width: 100%; }</style>
 </head>
 <body>
 <header class="top"><div class="top-in gutter">
   <div class="brand"><span class="glyph" aria-hidden="true">¶</span><b>African Charter Researcher</b><span class="badge">BETA</span><i>A paragraph-level companion to the African Commission, Court and Children's Committee</i></div>
-  <nav class="views" aria-label="Views"><a href="#search" data-v="search">Search</a><a href="#ask" data-v="ask">Ask</a><a href="#check" data-v="check">Check</a><a href="#statistics" data-v="statistics">Statistics</a><a href="#about" data-v="about">About</a></nav>
+  <nav class="views" aria-label="Views"><a href="#search" data-v="search">Search</a><a href="#ask" data-v="ask">Ask</a><a href="#check" data-v="check">Check</a><a href="#statistics" data-v="statistics">Statistics</a><a href="#workspace" data-v="workspace"><span class="wsl">Workspace</span><span class="wsic" aria-hidden="true">★</span><span class="wsn" id="ws-n" hidden></span></a><a href="#about" data-v="about">About</a></nav>
 </div></header>
 
 <section class="band" id="band"><div class="band-in gutter">
@@ -495,6 +523,7 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
       <div class="toolbar">
         <div class="tgroup" role="group" aria-label="Sort"><span class="label">Sort</span><button class="tb" data-sort="rel" type="button">Relevance</button><button class="tb" data-sort="new" type="button">Newest</button><button class="tb" data-sort="old" type="button">Oldest</button><button class="tb" data-sort="cited" type="button">Most cited</button></div>
         <div class="tgroup" role="group" aria-label="Group"><span class="label">Group</span><button class="tb" data-group="case" type="button">By decision</button><button class="tb" data-group="para" type="button">By paragraph</button></div>
+        <button class="tb tsave" id="savesearch" type="button" title="Keep this search and its filters in your Workspace">Save search</button>
       </div>
       <div class="results" id="results"></div>
       <div class="more"><button class="tb" id="morebtn" type="button" hidden>Show 25 more</button></div>
@@ -528,11 +557,13 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
       </div>
     </section>
     <section id="v-statistics" hidden></section>
+    <section id="v-workspace" hidden></section>
     <section id="v-about" hidden></section>
   </main>
   <aside class="drawer" id="drawer" aria-label="Decision details"><div class="dr-grip" id="drgrip" title="Drag to resize"></div><div class="dr-scroll" id="drawer-sc" tabindex="-1"><div id="drawer-in"></div></div></aside>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="statusbar"><div class="sb-in gutter">
   <span><b>African Charter Researcher</b> by Ł. Szoszkiewicz</span>
   <span>Data: AJUDATA · ACHPR library · ACERWC</span>
@@ -833,7 +864,7 @@ function hitHTML(h, k, P) {
   return `<article class="hit" data-di="${d.i}" data-at="${h.i}"><div class="lcol"><span class="no">№ ${String(k).padStart(2, '0')}</span>${numLabel(row)}</div>
     <div><div class="head"><a class="ctitle" href="#doc-${esc(d.id)}" data-drawer="${d.i}" data-at="${h.i}">${esc(d.name)}</a><span class="meta">${esc(d.aus || d.t)} · ${esc(d.b)}${d.mt ? ' · <span style="color:var(--ochre)">machine translation</span>' : ''}</span><span class="date">${dshort(d)}</span></div>
     <p class="ptext">${head ? `<span class="hd">${esc(head)}</span>` : ''}<span data-full="${h.i}">${hl(row[4], P, 720)}</span></p>
-    <div class="acts">${row[4].length > 720 ? `<button class="ab" data-expand="${h.i}" type="button">Full paragraph</button>` : ''}<button class="ab" data-open="${d.i}" data-at="${h.i}" type="button">Open decision</button><a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a><button class="ab" data-cite="${d.i}" data-row="${h.i}" type="button">Copy citation</button></div></div></article>`;
+    <div class="acts">${row[4].length > 720 ? `<button class="ab" data-expand="${h.i}" type="button">Full paragraph</button>` : ''}<button class="ab" data-open="${d.i}" data-at="${h.i}" type="button">Open decision</button><a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a>${cwcBtn(d, h.i)}<button class="ab" data-cite="${d.i}" data-row="${h.i}" type="button">Copy citation</button>${svBtn(d, h.i)}</div></div></article>`;
 }
 function caseHTML(g, k, P) {
   const d = g.d, shown = g.hits.slice(0, 3);
@@ -935,7 +966,7 @@ function showDoc(d, at) {
       const row = PARAS[i];
       if (d.op >= 0 && i === d.s + d.op) body += `<div class="opdiv label">Operative part</div>`;
       if (row[3] && row[3] !== lastHead) { body += `<div class="sechead">${esc(HEADS[row[3]])}</div>`; lastHead = row[3]; }
-      body += `<div class="prow${i === at ? ' target' : ''}" id="pr-${i}"><div class="pn">${row[1] != null ? row[1] : pgl(row, '')}</div><p>${hl(row[4], P)}${orig ? ` <button class="ab" data-fr="${orig.s + (i - d.s)}" data-lang="${esc(orig.lang)}" type="button" title="Show the ${srcLang(d)} original of this paragraph">${esc(orig.lang.toUpperCase())}</button>` : ''}</p></div>`;
+      body += `<div class="prow${i === at ? ' target' : ''}" id="pr-${i}"><div class="pn">${row[1] != null ? row[1] : pgl(row, '')}</div><div><p>${hl(row[4], P)}${orig ? ` <button class="ab" data-fr="${orig.s + (i - d.s)}" data-lang="${esc(orig.lang)}" type="button" title="Show the ${srcLang(d)} original of this paragraph">${esc(orig.lang.toUpperCase())}</button>` : ''}</p><div class="pacts">${cwcBtn(d, i)}<button class="ab" data-cite="${d.i}" data-row="${i}" type="button">Copy citation</button>${svBtn(d, i)}</div></div></div>`;
     }
   }
   const alOnly = (d.al || []).filter(c => !d.v.includes(c) && !d.nv.includes(c));
@@ -987,13 +1018,23 @@ try { const z = +localStorage.getItem('bar-dz'); if (DZ.includes(z)) DR.z = z; }
 function openDrawer(di, at) {
   DR.d = di; DR.at = at; DR.before = 1; DR.after = 1;
   document.body.classList.add('dr-open');
-  markActive(); renderDrawer(true);
+  fitDrawer(); markActive(); renderDrawer(true);
 }
 function closeDrawer() {
   const back = DR.opener && $('#drawer').contains(document.activeElement) ? DR.opener : null;
-  document.body.classList.remove('dr-open'); DR.d = null; DR.opener = null; markActive();
+  document.body.classList.remove('dr-open'); DR.d = null; DR.opener = null; markActive(); fitDrawer();
   if (back && document.contains(back)) back.focus();
 }
+// As a column (wide screens) the drawer fills the window from its top down to the status bar. Its top sits under the
+// search band until the page scrolls, so a fixed height (the window less the header) left its end out of reach (3.12.2026).
+function fitDrawer() {
+  const dr = $('#drawer');
+  if (innerWidth < 1181 || !document.body.classList.contains('dr-open')) { dr.style.height = ''; return; }
+  dr.style.height = Math.max(240, innerHeight - Math.max(0, dr.getBoundingClientRect().top) - $('.statusbar').offsetHeight) + 'px';
+}
+addEventListener('scroll', () => { if (DR.d != null) fitDrawer(); }, {passive: true});
+addEventListener('resize', fitDrawer);
+if (window.ResizeObserver) new ResizeObserver(fitDrawer).observe($('#band'));
 function markActive() {
   $$('#results .active').forEach(x => x.classList.remove('active'));
   if (DR.d == null) return;
@@ -1004,7 +1045,7 @@ function markActive() {
 function drRow(d, i, on, P) {
   const row = PARAS[i];
   return `<div class="dr-p${on ? ' on' : ''}"><div class="dr-n">${row[1] != null ? '¶&nbsp;' + row[1] : pgl(row)}</div><div><p>${hl(row[4], P)}</p>
-    <div class="dr-acts"><button class="ab" data-cite="${d.i}" data-row="${i}" type="button">Copy citation</button><a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a></div></div></div>`;
+    <div class="dr-acts">${cwcBtn(d, i)}<button class="ab" data-cite="${d.i}" data-row="${i}" type="button">Copy citation</button>${svBtn(d, i)}<a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a></div></div></div>`;
 }
 function renderDrawer(center) {
   if (DR.d == null) return;
@@ -1654,24 +1695,196 @@ The Court has repeatedly found that an indigent accused facing a serious charge 
 
 See also Avocats Sans Frontières v Burundi, Communication 245/02, and Kenyan Citizens Forum v Kenya, Communication 999/19. The ECOWAS Court took a similar approach in Hadijatou Mani Koraou v Niger.`;
 
+/* ---------- workspace: saved paragraphs with notes, and saved searches, in this browser only (as in UN-HRDB) ---------- */
+const SITE = 'https://lszoszk.github.io/african-charter-researcher/';
+const WS = {saved: [], searches: []};
+const today = () => new Date().toISOString().slice(0, 10);
+const quoteText = (text, cite, id) => `${text}\n\n— ${cite}\n${SITE}#doc-${id}`;
+const withCite = (d, i) => quoteText(PARAS[i][4], citation(d, PARAS[i]), d.id);
+const wsKey = (d, i) => `${d.id}#${i - d.s}`;
+const wsHas = (d, i) => WS.saved.some(x => x.k === wsKey(d, i));
+const cwcBtn = (d, i) => `<button class="ab" data-cwc="${i}" data-doc="${d.i}" type="button" title="Copy the paragraph with its citation and a link">Copy text + citation</button>`;
+function svBtn(d, i) {
+  const on = wsHas(d, i);
+  return `<button class="ab sv${on ? ' on' : ''}" data-sv="${i}" data-doc="${d.i}" type="button" aria-pressed="${on}" title="${on ? 'Saved in your Workspace: click to remove' : 'Save this paragraph in your Workspace'}">${on ? '★ Saved' : '☆ Save'}</button>`;
+}
+function wsLoad() {  // read before every change, so that two open tabs do not overwrite each other
+  try { WS.saved = JSON.parse(localStorage.getItem('acr-saved') || '[]'); WS.searches = JSON.parse(localStorage.getItem('acr-searches') || '[]'); }
+  catch (_) { /* storage blocked: the workspace lives in memory for this visit */ }
+}
+function wsStore() {
+  try { localStorage.setItem('acr-saved', JSON.stringify(WS.saved)); localStorage.setItem('acr-searches', JSON.stringify(WS.searches)); }
+  catch (_) { toast('This browser does not let the page store data, so the workspace ends when you close the page. Export it to keep it.'); }
+  const n = WS.saved.length + WS.searches.length; $('#ws-n').textContent = n; $('#ws-n').hidden = !n;
+}
+function wsSync() {
+  $$('[data-sv]').forEach(b => {
+    const on = wsHas(DOCS[+b.dataset.doc], +b.dataset.sv);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? '★ Saved' : '☆ Save';
+    b.title = on ? 'Saved in your Workspace: click to remove' : 'Save this paragraph in your Workspace';
+  });
+  if (!$('#v-workspace').hidden) renderWorkspace();
+}
+function wsFirst() {  // the first save says where the workspace is kept
+  try { if (localStorage.getItem('acr-ws-warned')) return false; localStorage.setItem('acr-ws-warned', '1'); } catch (_) { return false; }
+  toast('Saved in this browser only. Clearing your browser data deletes the workspace: use Workspace, then Export, to keep a copy.');
+  return true;
+}
+let toastT;
+function toast(msg, undo) {
+  const t = $('#toast'); clearTimeout(toastT);
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button">Undo</button>' : ''}`; t.hidden = false;
+  if (undo) t.querySelector('button').onclick = () => { t.hidden = true; undo(); };
+  toastT = setTimeout(() => { t.hidden = true; }, Math.max(4000, msg.length * 60));
+}
+function copyBtn(btn, txt) {
+  const ok = () => { btn.classList.add('done'); const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = t; btn.classList.remove('done'); }, 1400); };
+  try { navigator.clipboard.writeText(txt).then(ok, () => fallbackCopy(txt, ok)); } catch (_) { fallbackCopy(txt, ok); }
+}
+function wsToggle(d, i) {
+  wsLoad();
+  const k = wsKey(d, i), row = PARAS[i];
+  if (WS.saved.some(x => x.k === k)) { wsRemove('saved', 'k', k); return; }
+  WS.saved.push({k, id: d.id, n: row[1], p: row[2], name: d.name, text: row[4], cite: citation(d, row), note: '', at: today()});
+  wsStore(); wsSync(); wsFirst();
+}
+function wsRemove(list, key, val) {
+  wsLoad();
+  const at = WS[list].findIndex(x => x[key] === val); if (at < 0) return;
+  const [gone] = WS[list].splice(at, 1); wsStore(); wsSync();
+  toast(list === 'saved' ? 'Paragraph removed from your Workspace.' : 'Search removed from your Workspace.', () => {
+    wsLoad(); if (!WS[list].some(x => x[key] === val)) { WS[list].splice(Math.min(at, WS[list].length), 0, gone); wsStore(); wsSync(); }
+  });
+}
+function wsNote(el) { wsLoad(); const x = WS.saved.find(y => y.k === el.dataset.wnote); if (x && x.note !== el.value) { x.note = el.value; wsStore(); } }
+// the paragraph a saved item points to: by its place in the document, or by its text if the document was segmented anew
+function wsAt(x, d) {
+  const i = d.s + +x.k.slice(x.k.lastIndexOf('#') + 1);
+  if (PARAS[i] === undefined || PARAS[i][4] === x.text) return i;
+  for (let j = d.s; j < d.s + d.c; j++) if (PARAS[j] && PARAS[j][4] === x.text) return j;
+  return null;
+}
+// a saved search keeps the query, every control of the filter rail, the sort and the grouping
+const railKey = x => x.id || (x.name || 'type') + ':' + x.value;
+function saveSearch() {
+  wsLoad();
+  const snap = {}; $$('#rail input, #rail select').forEach(x => { snap[railKey(x)] = x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value; });
+  WS.searches.push({id: 's' + Date.now().toString(36), q: S.q, filters: activeFilters(railState()).map(([, a, b]) => `${a}: ${b}`).join(' · '),
+    rail: snap, sort: S.sort, group: S.group, found: $('#r-head').textContent, at: today()});
+  wsStore(); if (!wsFirst()) toast('Search saved in your Workspace.');
+}
+function runSaved(s) {
+  resetRail();
+  $$('#rail input, #rail select').forEach(x => { const k = railKey(x); if (k in s.rail) { if (x.type === 'checkbox' || x.type === 'radio') x.checked = s.rail[k]; else x.value = s.rail[k]; } });
+  $('#q').value = s.q || ''; S.sort = s.sort || 'rel'; S.group = s.group || 'case'; S.userSort = true;
+  location.hash = 'search'; run();
+}
+function renderWorkspace() {
+  wsLoad();
+  const n = WS.saved.length, m = WS.searches.length, none = n + m ? '' : ' disabled';
+  const item = x => {
+    const d = BY_ID[x.id], at = d ? wsAt(x, d) : null;
+    return `<article class="wsi"><div class="wsi-h">${d ? `<a href="#doc-${esc(x.id)}" data-open="${d.i}"${at != null ? ` data-at="${at}"` : ''}>${esc(x.name)}</a>` : `<b>${esc(x.name)}</b>`}`
+      + `<span class="note">${x.n != null ? '¶ ' + esc(x.n) : x.p ? 'p. ' + esc(x.p) : ''} · saved ${esc(x.at)}${d ? '' : ' · no longer in this database'}</span></div>`
+      + `<p class="wsi-t">${esc(x.text)}</p><p class="wsi-c">${esc(x.cite)}</p>`
+      + `<textarea data-wnote="${esc(x.k)}" rows="2" placeholder="Your note (kept as you type)" aria-label="Your note on this paragraph">${esc(x.note || '')}</textarea>`
+      + `<div class="acts"><button class="ab" data-wcopy="${esc(x.k)}" type="button">Copy text + citation</button><button class="ab" data-wdel="${esc(x.k)}" type="button">Remove</button></div></article>`;
+  };
+  const srch = s => `<div class="wss"><div><b>${s.q ? esc(s.q) : 'No query'}</b><div class="note">${esc(s.filters || 'No filters')} · ${esc(s.found || '')} when saved · ${esc(s.at)}</div></div>`
+    + `<div class="acts"><button class="ab" data-wrun="${esc(s.id)}" type="button">Run</button><button class="ab" data-wsdel="${esc(s.id)}" type="button">Remove</button></div></div>`;
+  $('#v-workspace').innerHTML = `<div class="ck">
+    <div><div class="eyebrow">Workspace · in this browser</div><h1 class="rh">Your workspace</h1>
+    <p class="rsub" style="font-style:normal;max-width:72ch">Paragraphs and searches you save are kept in this browser on this device, and nobody else sees them. Clearing your browser data deletes them, so export a copy to keep your work. Markdown gives each paragraph with its citation, a link and your note; LaTeX gives it as a quotation with the citation in a footnote; a JSON file can be imported here again, in another browser or on another device.</p></div>
+    <div class="ws-bar"><span class="label">Export</span><button class="ab" data-wx="copy" type="button"${none}>Copy all</button><button class="ab" data-wx="md" type="button"${none}>Markdown</button><button class="ab" data-wx="tex" type="button"${n ? '' : ' disabled'}>LaTeX</button><button class="ab" data-wx="json" type="button"${none}>JSON</button>
+      <button class="ab" data-wx="import" type="button">Import JSON</button><input type="file" id="ws-file" accept=".json,application/json" hidden><button class="ab" data-wx="clear" type="button"${none}>Clear all</button></div>
+    <h2 class="ws-h">Saved paragraphs (${n})</h2>
+    ${n ? WS.saved.map(item).join('') : '<p class="note">None yet. Use ☆ Save beside a paragraph: in the results, in the decision panel or in a decision.</p>'}
+    <h2 class="ws-h">Saved searches (${m})</h2>
+    ${m ? WS.searches.map(srch).join('') : '<p class="note">None yet. Use Save search above the results to keep a query with its filters.</p>'}
+  </div>`;
+}
+function wsMarkdown() {
+  const n = WS.saved.length, m = WS.searches.length;
+  const out = ['# African Charter Researcher: workspace', '', `Exported ${today()} · ${n} paragraph${n === 1 ? '' : 's'} · ${m} search${m === 1 ? '' : 'es'}`, ''];
+  if (n) out.push('## Paragraphs', '');
+  WS.saved.forEach(x => {
+    out.push(`### ${x.name}${x.n != null ? ', para ' + x.n : ''}`, '', ...x.text.split('\n').map(l => '> ' + l), '', `— ${x.cite}`, `${SITE}#doc-${x.id}`, '');
+    if (x.note) out.push(`**Note:** ${x.note}`, '');
+  });
+  if (m) out.push('## Searches', '', ...WS.searches.map(s => `- ${s.q ? '`' + s.q + '`' : 'No query'} · ${s.filters || 'no filters'} · ${s.found} when saved (${s.at})`), '');
+  return out.join('\n');
+}
+const tex = s => String(s).replace(/[\\{}$&#^_%~]/g, c => ({'\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', $: '\\$', '&': '\\&', '#': '\\#', '^': '\\textasciicircum{}', _: '\\_', '%': '\\%', '~': '\\textasciitilde{}'})[c]);
+function wsLatex() {
+  const out = [`% African Charter Researcher: workspace, exported ${today()}`, '% Each paragraph as a quotation with its citation in a footnote; your notes as comments.', ''];
+  WS.saved.forEach(x => {
+    out.push(`% ${x.name}${x.n != null ? ', para ' + x.n : ''}`);
+    if (x.note) x.note.split('\n').forEach(l => out.push('% Note: ' + l));
+    out.push('\\begin{quote}', `${tex(x.text)}\\footnote{${tex(x.cite)}}`, '\\end{quote}', '');
+  });
+  return out.join('\n');
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function wsImport(file) {
+  let o = null; try { o = JSON.parse(await file.text()); } catch (_) { /* not JSON */ }
+  if (!o || !Array.isArray(o.saved) || !Array.isArray(o.searches)) { toast('This file is not a workspace exported from African Charter Researcher.'); return; }
+  wsLoad();
+  let a = 0, b = 0;
+  o.saved.forEach(x => {
+    if (!x || typeof x.k !== 'string' || typeof x.id !== 'string' || typeof x.text !== 'string') return;
+    const old = WS.saved.find(y => y.k === x.k);
+    if (old) { if (x.note && !old.note) old.note = String(x.note); return; }
+    WS.saved.push({k: x.k, id: x.id, n: x.n ?? null, p: x.p ?? null, name: String(x.name || x.id), text: x.text, cite: String(x.cite || ''), note: String(x.note || ''), at: String(x.at || '')}); a++;
+  });
+  o.searches.forEach(s => {
+    if (!s || typeof s.id !== 'string' || !s.rail || typeof s.rail !== 'object' || WS.searches.some(y => y.id === s.id)) return;
+    WS.searches.push({id: s.id, q: String(s.q || ''), filters: String(s.filters || ''), rail: s.rail, sort: String(s.sort || 'rel'), group: String(s.group || 'case'), found: String(s.found || ''), at: String(s.at || '')}); b++;
+  });
+  wsStore(); wsSync(); toast(`Imported ${a} paragraph${a === 1 ? '' : 's'} and ${b} search${b === 1 ? '' : 'es'}.`);
+}
+function wsExport(a, btn) {
+  wsLoad();
+  const f = 'african-charter-workspace-' + today();
+  if (a === 'copy') copyBtn(btn, wsMarkdown());
+  else if (a === 'md') download(f + '.md', wsMarkdown(), 'text/markdown');
+  else if (a === 'tex') download(f + '.tex', wsLatex(), 'application/x-tex');
+  else if (a === 'json') download(f + '.json', JSON.stringify({app: 'African Charter Researcher', format: 1, exported: today(), saved: WS.saved, searches: WS.searches}, null, 1), 'application/json');
+  else if (a === 'import') $('#ws-file').click();
+  else if (a === 'clear') {
+    const keep = {saved: WS.saved, searches: WS.searches};
+    WS.saved = []; WS.searches = []; wsStore(); wsSync();
+    toast('Workspace cleared.', () => { wsLoad(); WS.saved = keep.saved.concat(WS.saved); WS.searches = keep.searches.concat(WS.searches); wsStore(); wsSync(); });
+  }
+}
+let noteT;
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-wnote]'); if (el) { clearTimeout(noteT); noteT = setTimeout(() => wsNote(el), 600); } });
+document.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('[data-wnote]'); if (el) { clearTimeout(noteT); wsNote(el); } });
+document.addEventListener('change', e => { if (e.target.id === 'ws-file' && e.target.files[0]) wsImport(e.target.files[0]); });
+$('#savesearch').addEventListener('click', saveSearch);
+wsLoad(); wsStore();
+
 /* ---------- views and routing ---------- */
 function showView(name) {
-  ['search', 'doc', 'ask', 'check', 'statistics', 'about'].forEach(n => { $('#v-' + n).hidden = n !== name; });
+  ['search', 'doc', 'ask', 'check', 'statistics', 'workspace', 'about'].forEach(n => { $('#v-' + n).hidden = n !== name; });
   document.body.classList.toggle('in-search', name === 'search');
   $$('nav.views a').forEach(a => a.toggleAttribute('aria-current', false));
   const nav = name === 'doc' ? 'search' : name; const a = $(`nav.views a[data-v="${nav}"]`); if (a) a.setAttribute('aria-current', 'page');
-  $('#band').hidden = name === 'statistics' || name === 'about' || name === 'check' || name === 'ask';
+  $('#band').hidden = name === 'statistics' || name === 'about' || name === 'check' || name === 'ask' || name === 'workspace';
   $('#rail').hidden = name !== 'search';
   $('.frame').style.gridTemplateColumns = name === 'search' ? '' : 'minmax(0, 1fr)';
   if (name === 'statistics') stats();
   if (name === 'about') about();
+  if (name === 'workspace') renderWorkspace();
   statsUrl();   // the filters of Statistics stay in the address only while it is open
 }
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('doc-') && BY_ID[h.slice(4)]) { const d = BY_ID[h.slice(4)]; showDoc(d, S.lastHit && S.lastHit.d === d.i ? S.lastHit.i : null); return; }
   if (h === 'ask') { showView('ask'); window.scrollTo(0, 0); return; }
-  if (h === 'statistics' || h === 'about' || h === 'check') { showView(h); window.scrollTo(0, 0); if (h === 'check' && S.pendingCheck && allLoaded) { S.pendingCheck = false; runCheck(); } return; }
+  if (h === 'statistics' || h === 'about' || h === 'check' || h === 'workspace') { showView(h); window.scrollTo(0, 0); if (h === 'check' && S.pendingCheck && allLoaded) { S.pendingCheck = false; runCheck(); } return; }
   showView('search');
   if (allLoaded && S.q) run(false); else render();
 }
@@ -1709,13 +1922,15 @@ document.addEventListener('click', e => {
     if (location.hash === '#doc-' + d.id) showDoc(d, at); else location.hash = 'doc-' + d.id;
     return;
   }
+  const sv = e.target.closest('[data-sv]'); if (sv) { wsToggle(DOCS[+sv.dataset.doc], +sv.dataset.sv); return; }
+  const cw = e.target.closest('[data-cwc]'); if (cw) { copyBtn(cw, withCite(DOCS[+cw.dataset.doc], +cw.dataset.cwc)); return; }
+  const wc = e.target.closest('[data-wcopy]'); if (wc) { const x = WS.saved.find(y => y.k === wc.dataset.wcopy); if (x) copyBtn(wc, quoteText(x.text, x.cite, x.id)); return; }
+  const wd = e.target.closest('[data-wdel]'); if (wd) { wsRemove('saved', 'k', wd.dataset.wdel); return; }
+  const wr = e.target.closest('[data-wrun]'); if (wr) { const s = WS.searches.find(y => y.id === wr.dataset.wrun); if (s) runSaved(s); return; }
+  const wsd = e.target.closest('[data-wsdel]'); if (wsd) { wsRemove('searches', 'id', wsd.dataset.wsdel); return; }
+  const wx = e.target.closest('[data-wx]'); if (wx) { wsExport(wx.dataset.wx, wx); return; }
   const c = e.target.closest('[data-cite]');
-  if (c) {
-    const d = DOCS[+c.dataset.cite], row = c.dataset.row != null ? PARAS[+c.dataset.row] : null, txt = citation(d, row);
-    const ok = () => { c.classList.add('done'); const t = c.textContent; c.textContent = 'Copied'; setTimeout(() => { c.textContent = t; c.classList.remove('done'); }, 1400); };
-    try { navigator.clipboard.writeText(txt).then(ok, () => fallbackCopy(txt, ok)); } catch (_) { fallbackCopy(txt, ok); }
-    return;
-  }
+  if (c) { copyBtn(c, citation(DOCS[+c.dataset.cite], c.dataset.row != null ? PARAS[+c.dataset.row] : null)); return; }
   const jp = e.target.closest('[data-jump]');
   if (jp) { e.preventDefault(); const t = document.getElementById('pr-' + jp.dataset.jump); if (t) { $$('.prow.target').forEach(x => x.classList.remove('target')); t.classList.add('target'); t.scrollIntoView({block: 'center'}); } return; }
   const fb = e.target.closest('[data-fr]');
@@ -1724,12 +1939,14 @@ document.addEventListener('click', e => {
   if (x) { const i = +x.dataset.expand; const sp = document.querySelector(`[data-full="${i}"]`); sp.innerHTML = hl(PARAS[i][4], S.res && S.res.P); x.remove(); return; }
   const so = e.target.closest('[data-sort]'); if (so) { S.sort = so.dataset.sort; S.page = 1; sortRes(); render(); return; }
   const gr = e.target.closest('[data-group]'); if (gr && !gr.disabled) { S.group = gr.dataset.group; S.page = 1; render(); return; }
+  const pr = e.target.closest('#v-doc .prow');
+  if (pr && !e.target.closest('a, button') && !String(window.getSelection ? window.getSelection() : '').trim()) { $$('.prow.target').forEach(x => x.classList.remove('target')); pr.classList.add('target'); }
 });
 function fallbackCopy(txt, ok) {
   const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (_) { /* text stays selected */ } ta.remove();
 }
-$('#qform').addEventListener('submit', e => { e.preventDefault(); if (/\S/.test($('#q').value) && S.sort === 'new' && !S.userSort) S.sort = 'rel'; if (location.hash.startsWith('#doc-') || ['#statistics', '#about', '#check'].includes(location.hash)) location.hash = 'search'; run(); });
+$('#qform').addEventListener('submit', e => { e.preventDefault(); if (/\S/.test($('#q').value) && S.sort === 'new' && !S.userSort) S.sort = 'rel'; if (location.hash.startsWith('#doc-') || ['#statistics', '#about', '#check', '#workspace'].includes(location.hash)) location.hash = 'search'; run(); });
 $$('[data-sort]').forEach(b => b.addEventListener('click', () => { S.userSort = true; }));
 $('#ck-run').addEventListener('click', runCheck);
 
