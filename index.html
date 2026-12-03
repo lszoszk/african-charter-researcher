@@ -179,9 +179,19 @@ mark { background: var(--mark); color: inherit; box-shadow: inset 0 -1px 0 var(-
 .pill.v { color: var(--viol); background: var(--viol-soft); border-color: var(--viol); }
 .pill.n { color: var(--noviol); background: var(--noviol-soft); border-color: var(--noviol); }
 .pill.a { color: var(--ink-3); background: var(--paper-2); border-color: var(--rule); }
-.tchips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
-.tchip { font: 500 11.5px var(--f-mono); padding: 1px 7px; border: 1px solid var(--rule); color: var(--ink-3); background: transparent; cursor: pointer; }
+.tchips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 10px; }
+.tlab { font: 500 10.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-right: 2px; }
+.tchip { font: 400 14px/1.3 var(--f-body); padding: 2px 11px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink-2); background: var(--paper-2); cursor: pointer; }
 .tchip:hover, .tchip:focus-visible { border-color: var(--accent); color: var(--accent); }
+.tchip.on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.tchip.on::before { content: "✓ "; }
+.afil { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0 0; }
+.afp { display: inline-flex; align-items: center; gap: 8px; font: 400 14.5px/1.3 var(--f-body); padding: 4px 8px 4px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--paper); cursor: pointer; }
+.afp b { font-weight: 600; }
+.afp .x { font: 400 16px/1 var(--f-mono); opacity: .85; }
+.afp:hover .x, .afp:focus-visible .x { opacity: 1; }
+.rail select.set { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tchip a { color: inherit; }
 .plist { margin-top: 10px; }
 .citebox { background: var(--card); border: 1px solid var(--rule); padding: 12px 14px; margin: 0 0 18px; display: grid; gap: 6px; }
@@ -467,8 +477,8 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
       <label class="opt"><input type="checkbox" id="f-en" checked> English <span class="n" data-n="en"></span></label>
       <label class="opt"><input type="checkbox" id="f-fr" checked> French <span class="n" data-n="fr"></span></label>
     </fieldset>
-    <fieldset class="mtbox" id="mtbox"><legend class="label">Not in the default search</legend>
-      <label class="opt"><input type="checkbox" id="f-mt"> English translations of French-only documents <span class="n" data-n="mt"></span></label>
+    <fieldset class="mtbox" id="mtbox"><legend class="label">Machine translations</legend>
+      <label class="opt"><input type="checkbox" id="f-mt" checked> English translations of French-only documents <span class="n" data-n="mt"></span></label>
       <span class="mtbadge">Machine translation · unofficial</span>
     </fieldset>
     </div></details>
@@ -480,6 +490,7 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
       <div class="eyebrow" id="r-eyebrow">Results · decision-level</div>
       <h1 class="rh" id="r-head"></h1>
       <p class="rsub" id="r-sub"></p>
+      <div class="afil" id="r-active" hidden></div>
       <div class="loadbar" id="loadbar"><i></i></div>
       <div class="toolbar">
         <div class="tgroup" role="group" aria-label="Sort"><span class="label">Sort</span><button class="tb" data-sort="rel" type="button">Relevance</button><button class="tb" data-sort="new" type="button">Newest</button><button class="tb" data-sort="old" type="button">Oldest</button><button class="tb" data-sort="cited" type="button">Most cited</button></div>
@@ -563,6 +574,7 @@ const STATES = new Set();
 DOCS.forEach((d, i) => { d.i = i; d.fst = fold(d.st.join(' | ')); d.cst = new Set(d.st.map(canonSt)); d.cst.forEach(x => STATES.add(x)); d.fnum = fold(d.num + ' ' + d.id); d.fau = fold(d.au || ''); d.codes = new Set([...d.v, ...d.nv]);
   d.thi = new Set((d.th || []).map(x => x[0])); d.fth = fold((d.th || []).map(x => THEME[x[0]][0]).join(' | ')); });
 DOCS.forEach(d => { d.ncb = (d.cb || []).length; d.fct = fold((d.ct || []).map(([b]) => DOCS[b].num + ' ' + DOCS[b].name).join(' | ')); });
+DOCS.forEach(d => { if (d.mt) { const o = DOCS.find(x => x.id === d.orig); if (o) d.ncb = o.ncb; } });  // a translation is cited as its original
 const OPS_OF = {}; DOCS.forEach(d => { if (d.dec) (OPS_OF[d.dec] = OPS_OF[d.dec] || []).push(d.i); });
 const BY_ID = Object.fromEntries(DOCS.map(d => [d.id, d]));
 
@@ -712,12 +724,14 @@ function run(resetPage = true) {
   S.q = $('#q').value.trim();
   if (resetPage) S.page = 1;
   const P = parse(S.q), R = railState();
-  const hid = [R.opOnly, !R.allTypes, !R.en || !R.fr, R.mt].filter(Boolean).length; $('#fmore-n').textContent = hid ? `· ${hid} in use` : '';
+  const hid = [R.opOnly, !R.allTypes, !R.en || !R.fr, !R.mt].filter(Boolean).length; $('#fmore-n').textContent = hid ? `· ${hid} in use` : '';
   const docs = DOCS.filter(d => docPass(d, R, P));
   const text = P.clauses.length > 0 || P.nots.length > 0;
   let res;
+  // a document and its machine translation that both pass are listed once: the original here, the translation below
   if (!text) {
-    res = {mode: 'docs', docs: docs.map(d => ({d, hits: []})), n: 0, P, R};
+    const ids = new Set(docs.map(d => d.id));
+    res = {mode: 'docs', docs: docs.filter(d => !(d.mt && ids.has(d.orig))).map(d => ({d, hits: []})), n: 0, P, R};
     if (R.opOnly) res.note = 'Operative part applies to text searches.';
   } else {
     const hits = [];
@@ -742,7 +756,9 @@ function run(resetPage = true) {
     }
     const byDoc = new Map();
     for (const h of hits) { if (!byDoc.has(h.d.i)) byDoc.set(h.d.i, {d: h.d, hits: [], best: 0}); const g = byDoc.get(h.d.i); g.hits.push(h); g.best = Math.max(g.best, h.score); }
-    res = {mode: 'paras', hits, groups: [...byDoc.values()], n: hits.length, P, R};
+    const gs = [...byDoc.values()], trs = new Set(gs.filter(g => g.d.mt).map(g => g.d.orig));
+    const keep = gs.filter(g => g.d.mt || !trs.has(g.d.id)), kept = new Set(keep.map(g => g.d.i)), hs = hits.filter(h => kept.has(h.d.i));
+    res = {mode: 'paras', hits: hs, groups: keep, n: hs.length, P, R};
   }
   res.note = [...P.notes, res.note].filter(Boolean).join(' · ');
   S.res = res;
@@ -805,7 +821,8 @@ function findHTML(d) {
 function themesHTML(d, links) {  // links: paragraph links to the passage each theme rests on (the decision view)
   if (!d.th || !d.th.length) return '';
   const pl = n => { if (!links || n == null) return ''; for (let i = d.s; i < d.s + d.c; i++) if (PARAS[i] && PARAS[i][1] === n) return ` <a href="#pr-${i}" data-jump="${i}">¶ ${n}</a>`; return ''; };
-  return `<div class="tchips" aria-label="Themes">${d.th.map(([t, n]) => `<span class="tchip" data-theme="${t}" role="button" tabindex="0" title="Show decisions with this theme">${esc(THEME[t][0])}${pl(n)}</span>`).join('')}</div>`;
+  const cur = $('#f-theme').value;
+  return `<div class="tchips" aria-label="Themes">${links ? '' : '<span class="tlab">Themes</span>'}${d.th.map(([t, n]) => { const on = String(t) === cur; return `<span class="tchip${on ? ' on' : ''}" data-theme="${t}" role="button" tabindex="0" aria-pressed="${on}" title="${on ? 'Theme filter in use: click to remove it' : 'Show the decisions with this theme'}">${esc(THEME[t][0])}${pl(n)}</span>`; }).join('')}</div>`;
 }
 // a paragraph without a number: its page, or for a resolution (page 0, a web page) its part: preamble or operative
 const pgl = (row, sp = '&nbsp;') => row[2] === 0 ? (HEADS[row[3]] === 'Operative part' ? 'op.' : 'pre.') : 'p.' + sp + row[2];
@@ -826,6 +843,39 @@ function caseHTML(g, k, P) {
     <p class="sub">${[d.aus || d.t, d.num, d.st.join(', ')].filter(Boolean).map(esc).join(' · ')}${d.ia ? ' · interprets ' + esc(d.ia.map(c => c.replace(/^Charter /, 'Charter art. ').replace(/^(\w+) (\d+)$/, '$1 art. $2')).join(', ')) : ''}${d.ncb ? ` · <span class="cby">cited by ${d.ncb}</span>` : ''}${d.mt ? ' · <span class="mtbadge">Machine translation · unofficial</span>' : LANGN[d.lang] ? ' · in ' + LANGN[d.lang] : ''}</p>${parent}
     ${findHTML(d)}${themesHTML(d)}${minis ? `<div class="minis">${minis}</div>` : ''}
     <div class="acts">${g.hits.length > 3 ? `<button class="ab" data-open="${d.i}" data-at="${g.hits[0].i}" type="button">All ${g.hits.length} paragraphs</button>` : `<button class="ab" data-open="${d.i}" ${g.hits[0] ? `data-at="${g.hits[0].i}"` : ''} type="button">Open decision</button>`}<a class="ab" href="${esc(d.url)}" target="_blank" rel="noopener">${d.kind === 'res' ? 'Web page' : 'PDF'} ↗</a><button class="ab" data-cite="${d.i}" type="button">Copy citation</button></div></div></article>`;
+}
+// Rail filters that differ from the default, as removable pills under the results heading
+const optText = sel => (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '').replace(/\s*\(\d[\d,]*\)\s*$/, '');
+function activeFilters(R) {
+  const out = [], names = (pairs) => pairs.filter(([id]) => $('#' + id).checked).map(([, n]) => n).join(', ') || 'none';
+  if (!R.court || !R.comm || !R.acerwc) out.push(['body', 'Body', names([['f-court', 'African Court'], ['f-comm', 'African Commission'], ['f-acerwc', 'ACERWC']])]);
+  if (!R.dec || !R.op || !R.soft || !R.co || !R.res) out.push(['docs', 'Documents', names([['f-dec', 'decisions'], ['f-op', 'separate opinions'], ['f-soft', 'general comments and guidelines'], ['f-co', 'concluding observations'], ['f-res', 'resolutions']])]);
+  if (R.resinst) out.push(['resinst', 'Including', 'institutional resolutions']);
+  if (R.art || R.fm !== 'any') out.push(['finding', 'Finding', `${{any: 'any finding', v: 'violation', n: 'no violation', a: 'alleged'}[R.fm]}${R.art ? ' · ' + optText($('#f-art')) : ''}`]);
+  if (R.theme !== '') out.push(['theme', 'Theme', optText($('#f-theme'))]);
+  if (R.state) out.push(['state', 'State', R.state]);
+  if (R.y1 || R.y2) out.push(['years', 'Years', R.y1 && R.y2 ? (R.y1 === R.y2 ? String(R.y1) : `${R.y1}–${R.y2}`) : R.y1 ? `from ${R.y1}` : `until ${R.y2}`]);
+  if (R.opOnly) out.push(['opOnly', 'Search in', 'operative part']);
+  if (!R.allTypes) out.push(['types', 'Type of decision', R.types.size <= 2 ? [...R.types].map(x => x.split('|')[1]).join(', ') || 'none' : `${R.types.size} of ${$$('#f-types input').length}`]);
+  if (!R.en || !R.fr) out.push(['lang', 'Language', R.en ? 'English' : R.fr ? 'French' : 'none']);
+  if (!R.mt) out.push(['mt', 'Without', 'machine translations']);
+  return out;
+}
+function unsetFilter(k) {
+  const all = ids => ids.forEach(id => { $('#' + id).checked = true; });
+  if (k === 'all') { resetRail(); run(); return; }
+  if (k === 'body') all(['f-court', 'f-comm', 'f-acerwc']);
+  if (k === 'docs') all(['f-dec', 'f-op', 'f-soft', 'f-co', 'f-res']);
+  if (k === 'resinst') $('#f-resinst').checked = false;
+  if (k === 'finding') { $('#f-art').value = ''; $('input[name="f-fm"][value="any"]').checked = true; }
+  if (k === 'theme') $('#f-theme').value = '';
+  if (k === 'state') $('#f-state').value = '';
+  if (k === 'years') { $('#f-y1').value = ''; $('#f-y2').value = ''; }
+  if (k === 'opOnly') $('#f-in-all').checked = true;
+  if (k === 'types') $$('#f-types input').forEach(x => { x.checked = true; });
+  if (k === 'lang') all(['f-en', 'f-fr']);
+  if (k === 'mt') $('#f-mt').checked = true;
+  run();
 }
 function render() {
   const r = S.res; if (!r) return;
@@ -855,8 +905,12 @@ function render() {
   el.innerHTML = html;
   $('#morebtn').hidden = total <= N;
   if (DR.d != null) { markActive(); renderDrawer(false); }
+  const act = activeFilters(r.R), box = $('#r-active');
+  box.hidden = !act.length;
+  box.innerHTML = act.length ? `<span class="label">Active filters</span>${act.map(([k, l, v]) => `<button type="button" class="afp" data-unset="${k}" title="Remove this filter">${esc(l)}: <b>${esc(v)}</b><span class="x" aria-hidden="true">×</span><span class="vh"> (remove)</span></button>`).join('')}${act.length > 1 ? '<button type="button" class="linkbtn" data-unset="all">Clear all</button>' : ''}` : '';
+  ['#f-art', '#f-theme', '#f-state'].forEach(s => $(s).classList.toggle('set', $(s).value !== ''));
 }
-const anyFilter = R => R.mt || !R.court || !R.comm || !R.acerwc || !R.dec || !R.op || !R.soft || !R.co || !R.res || R.resinst || R.art || R.fm !== 'any' || R.state || R.theme !== '' || R.y1 || R.y2 || !R.allTypes || !R.en || !R.fr;
+const anyFilter = R => !R.mt || !R.court || !R.comm || !R.acerwc || !R.dec || !R.op || !R.soft || !R.co || !R.res || R.resinst || R.art || R.fm !== 'any' || R.state || R.theme !== '' || R.y1 || R.y2 || !R.allTypes || !R.en || !R.fr;
 
 /* ---------- decision view ---------- */
 function showDoc(d, at) {
@@ -1297,7 +1351,7 @@ function about() {
   <h2>How the text was prepared</h2>
   <p>Born-digital PDFs are read from their own text layer. Scans are read again with an OCR model (Chandra OCR 2), because the text layer they carry is too poor to search. Paragraphs are found by their numbers: the longest consistent sequence of numbered paragraphs in a document is taken as its structure, and running heads, footers, footnotes and signature blocks are left out. Documents without numbered paragraphs (some early Commission decisions and many separate opinions) are split by page. Where a scanned page had handwritten marks (the judges' initials in the margin, signatures, stamps), the OCR model sometimes described them in words ("Handwritten signatures and initials, including …"); these descriptions, found paragraph by paragraph by a language model and checked to occur word for word, are removed, and so are the six-digit page stamps of the Court's scans and three passages the model invented in one scanned decision.</p>
   <p>Checked against the OCR of the same documents, the text layer of born-digital files differs in about 0.3% of words. A manual check of 25 OCR paragraphs (1,853 words) against the scans found no word errors.</p>
-  <p>Documents published only in French (50 decisions of the Commission, three of its concluding observations and four documents of the ACERWC) can also be read in an unofficial English machine translation. A language model translated them paragraph by paragraph, with a glossary of the Commission's terms and examples of its official translations, and a script checked that no paragraph, number or date was lost. The translations appear only when “English translations of French-only documents” is ticked and are labelled on every result and in every citation, while each paragraph shows its French text on request, since the French original is the text to quote.</p>
+  <p>Documents published only in French (50 decisions of the Commission, three of its concluding observations and four documents of the ACERWC) can also be read in an unofficial English machine translation. A language model translated them paragraph by paragraph, with a glossary of the Commission's terms and examples of its official translations, and a script checked that no paragraph, number or date was lost. The translations are searched by default. When a document and its translation both match, it is listed once: as the translation when words are searched, and as the original when documents are listed by filters or operators (untick “English translations of French-only documents” under More filters to leave the translations out). They are labelled on every result and in every citation, and each paragraph shows its French text on request, since the French original is the text to quote.</p>
   <h2>Findings of violation</h2>
   <p><b>Court.</b> The findings are extracted from the operative parts by rules: clauses in the Court's own voice ("Holds that the Respondent State violated Article 7(1)(c)…", "did not violate…") are read with the articles and the instrument they name. Checked against the statuses that the Court itself records in AJUDATA, the extraction agrees in 96% of the violations it finds and finds 93% of those recorded (born-digital judgments; 97% and 84% for scanned judgments).</p>
   <p><b>Commission.</b> Its library does not record which articles were found violated, and the Commission often decides an article only in its reasoning ("It follows that Article 4 has been violated"), which rules cannot read reliably. For its decisions on the merits, the findings are therefore read from the decision by a language model (Claude Sonnet), which must give for each finding the paragraph and the exact words it rests on; the words are checked automatically against the text, and each finding links to its paragraph. On 68 (decision, article) pairs checked against the text, chosen among the hardest cases, the reader's status was right in all 68, against 37 for the rules. The check set was itself prepared with a model and verbatim quotations, so this figure is an upper bound, not a guarantee. The reader reads the African Charter only: findings on the Maputo Protocol come from the operative part, by the rules used for the Court.</p>
@@ -1618,7 +1672,12 @@ window.addEventListener('hashchange', route);
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const tc = e.target.closest('[data-theme]');
-  if (tc && !e.target.closest('a')) { $('#f-theme').value = tc.dataset.theme; if (location.hash.slice(1) !== '' && !location.hash.startsWith('#search')) location.hash = ''; run(); return; }
+  if (tc && !e.target.closest('a')) {
+    $('#f-theme').value = $('#f-theme').value === tc.dataset.theme ? '' : tc.dataset.theme;
+    if (location.hash.slice(1) !== '' && !location.hash.startsWith('#search')) location.hash = '';
+    run(); $('#r-head').scrollIntoView({block: 'center'}); return;
+  }
+  const af = e.target.closest('[data-unset]'); if (af) { unsetFilter(af.dataset.unset); return; }
   const dw = e.target.closest('[data-drawer]');
   if (dw) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // a new tab gets the whole decision
@@ -1673,6 +1732,7 @@ const tierOf = s => s == null ? null : s >= 0.80 ? ['Strong', 0] : s >= 0.72 ? [
 $('#ask-ex').innerHTML = 'Try: ' + ASK_EX.map((q, i) => `<a href="#ask" data-askex="${i}">${esc(q)}</a>`).join(' · ');
 document.addEventListener('click', e => { const x = e.target.closest('[data-askex]'); if (x) { e.preventDefault(); $('#ask-q').value = ASK_EX[+x.dataset.askex]; runAsk(); } });
 $('#ask-run').addEventListener('click', runAsk);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.tchip[role="button"]')) { e.preventDefault(); e.target.click(); } });
 $('#ask-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runAsk(); } });
 async function runAsk() {
   const q = $('#ask-q').value.trim(), out = $('#ask-out');
@@ -1716,7 +1776,7 @@ $('#tries').innerHTML = TRIES.map(t => `<button class="chip" type="button">${esc
 $('#tries').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $('#q').value = b.textContent; S.sort = 'rel'; S.userSort = false; run(); });
 let deb; $('#rail').addEventListener('change', () => { clearTimeout(deb); deb = setTimeout(() => run(), 120); });
 $('#rail').addEventListener('input', e => { if (e.target.type === 'number') { clearTimeout(deb); deb = setTimeout(() => run(), 400); } });
-function resetRail() { $$('#rail input[type="checkbox"]').forEach(x => x.checked = true); $('#f-mt').checked = false; $('#f-resinst').checked = false; $('#f-in-all').checked = true; $('input[name="f-fm"][value="any"]').checked = true; $('#f-art').value = ''; $('#f-state').value = ''; $('#f-theme').value = ''; $('#f-y1').value = ''; $('#f-y2').value = ''; }
+function resetRail() { $$('#rail input[type="checkbox"]').forEach(x => x.checked = true); $('#f-resinst').checked = false; $('#f-in-all').checked = true; $('input[name="f-fm"][value="any"]').checked = true; $('#f-art').value = ''; $('#f-state').value = ''; $('#f-theme').value = ''; $('#f-y1').value = ''; $('#f-y2').value = ''; }
 $('#freset').addEventListener('click', () => { resetRail(); run(); });
 $('#ftoggle').addEventListener('click', () => { const r = $('#rail'); r.classList.toggle('closed'); $('#ftoggle').setAttribute('aria-expanded', !r.classList.contains('closed')); });
 $('#citebtn').addEventListener('click', () => { location.hash = 'about'; setTimeout(() => { const h = [...document.querySelectorAll('#v-about h2')].find(x => x.textContent === 'How to cite'); if (h) h.scrollIntoView(); }, 30); });
