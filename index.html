@@ -222,6 +222,16 @@ mark { background: var(--mark); color: inherit; box-shadow: inset 0 -1px 0 var(-
 
 /* check */
 .ck { display: grid; gap: 16px; max-width: 980px; }
+.ask-in { width: 100%; min-height: 76px; resize: vertical; background: var(--card); border: 1px solid var(--rule); padding: 12px 14px; font: 400 17px/1.5 var(--f-body); color: var(--ink); }
+.ask-in:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ask-sec { border-top: 2px solid var(--ink); padding-top: 10px; display: grid; gap: 10px; }
+.ask-sec h2 { margin: 0; font: 500 22px/1.2 var(--f-display); } .ask-sec .about { margin: 0; font-size: 14px; color: var(--ink-3); }
+.ask-doc { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--rule-soft); }
+.ask-doc .t { font-size: 17px; } .ask-doc .m { font: 400 12.5px var(--f-mono); color: var(--ink-3); }
+.ask-p { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+.ask-p a { font: 500 12.5px var(--f-mono); color: var(--accent); text-decoration: none; padding-top: 3px; }
+.tier { font: 600 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border: 1px solid currentColor; }
+.tier.t0 { color: var(--ok); } .tier.t1 { color: var(--accent); } .tier.t2 { color: var(--warn); } .tier.t3 { color: var(--out); }
 .ck textarea { width: 100%; min-height: 220px; resize: vertical; background: var(--card); border: 1px solid var(--rule); padding: 12px 14px; font: 400 16px/1.55 var(--f-body); color: var(--ink); }
 .ck textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ck-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -332,7 +342,7 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
 <body>
 <header class="top"><div class="top-in gutter">
   <div class="brand"><span class="glyph" aria-hidden="true">¶</span><b>Banjul Researcher</b><span class="badge">BETA</span><i>A paragraph-level companion to the African Commission, Court and Children's Committee</i></div>
-  <nav class="views" aria-label="Views"><a href="#search" data-v="search">Search</a><a href="#check" data-v="check">Check</a><a href="#statistics" data-v="statistics">Statistics</a><a href="#about" data-v="about">About</a></nav>
+  <nav class="views" aria-label="Views"><a href="#search" data-v="search">Search</a><a href="#ask" data-v="ask">Ask</a><a href="#check" data-v="check">Check</a><a href="#statistics" data-v="statistics">Statistics</a><a href="#about" data-v="about">About</a></nav>
 </div></header>
 
 <section class="band" id="band"><div class="band-in gutter">
@@ -419,6 +429,20 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
       <div class="more"><button class="tb" id="morebtn" type="button" hidden>Show 25 more</button></div>
     </section>
     <section id="v-doc" hidden></section>
+    <section id="v-ask" hidden>
+      <div class="ck">
+        <div><div class="eyebrow">Ask · search by meaning</div><h1 class="rh">Ask a question in your own words</h1>
+        <p class="rsub" style="font-style:normal;max-width:72ch">Ask finds the paragraphs that answer a question even when they use other words, and shows them by the kind and weight of the source: case law first (the decisions and judgments of the African Commission, the African Court and the ACERWC), then separate opinions, general comments and guidelines, concluding observations and resolutions. It quotes the paragraphs as they are; it does not write an answer. Your question is sent to this tool's server and to Voyage AI, which computes its meaning; it is not stored. Search and Check run in your browser.</p></div>
+        <label class="label" for="ask-q">Your question</label>
+        <textarea id="ask-q" class="ask-in" maxlength="500" placeholder="For example: Can a State impose the death penalty as a mandatory sentence?"></textarea>
+        <div class="ck-bar"><button class="btn-run" id="ask-run" type="button">Ask</button>
+          <select id="ask-body" aria-label="Body"><option value="">All bodies</option><option value="Commission">African Commission</option><option value="Court">African Court</option><option value="Committee">ACERWC</option></select>
+          <label class="opt"><input type="checkbox" id="ask-inst"> including institutional resolutions</label>
+          <span class="note" id="ask-ex"></span></div>
+        <div id="ask-out"></div>
+        <p class="note">A research aid: the paragraphs are matched by meaning, not proofread, and the relevance labels are estimates. Open the decision before you rely on it.</p>
+      </div>
+    </section>
     <section id="v-check" hidden>
       <div class="ck">
         <div><div class="eyebrow">Citation check · in your browser</div><h1 class="rh">Check the African citations in your text</h1>
@@ -1294,11 +1318,11 @@ See also Avocats Sans Frontières v Burundi, Communication 245/02, and Kenyan Ci
 
 /* ---------- views and routing ---------- */
 function showView(name) {
-  ['search', 'doc', 'check', 'statistics', 'about'].forEach(n => { $('#v-' + n).hidden = n !== name; });
+  ['search', 'doc', 'ask', 'check', 'statistics', 'about'].forEach(n => { $('#v-' + n).hidden = n !== name; });
   document.body.classList.toggle('in-search', name === 'search');
   $$('nav.views a').forEach(a => a.toggleAttribute('aria-current', false));
   const nav = name === 'doc' ? 'search' : name; const a = $(`nav.views a[data-v="${nav}"]`); if (a) a.setAttribute('aria-current', 'page');
-  $('#band').hidden = name === 'statistics' || name === 'about' || name === 'check';
+  $('#band').hidden = name === 'statistics' || name === 'about' || name === 'check' || name === 'ask';
   $('#rail').hidden = name !== 'search';
   $('.frame').style.gridTemplateColumns = name === 'search' ? '' : 'minmax(0, 1fr)';
   if (name === 'statistics') stats();
@@ -1307,6 +1331,7 @@ function showView(name) {
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('doc-') && BY_ID[h.slice(4)]) { const d = BY_ID[h.slice(4)]; showDoc(d, S.lastHit && S.lastHit.d === d.i ? S.lastHit.i : null); return; }
+  if (h === 'ask') { showView('ask'); window.scrollTo(0, 0); return; }
   if (h === 'statistics' || h === 'about' || h === 'check') { showView(h); window.scrollTo(0, 0); if (h === 'check' && S.pendingCheck && allLoaded) { S.pendingCheck = false; runCheck(); } return; }
   showView('search');
   if (allLoaded && S.q) run(false); else render();
@@ -1363,6 +1388,47 @@ function fallbackCopy(txt, ok) {
 $('#qform').addEventListener('submit', e => { e.preventDefault(); if (/\S/.test($('#q').value) && S.sort === 'new' && !S.userSort) S.sort = 'rel'; if (location.hash.startsWith('#doc-') || ['#statistics', '#about', '#check'].includes(location.hash)) location.hash = 'search'; run(); });
 $$('[data-sort]').forEach(b => b.addEventListener('click', () => { S.userSort = true; }));
 $('#ck-run').addEventListener('click', runCheck);
+
+/* ---------- ask (search by meaning, on the server) ---------- */
+const ASK_URL = 'https://150.254.115.204/banjul-mcp/ask';
+const ASK_EX = ['Can a State impose the death penalty as a mandatory sentence?', 'eviction of an indigenous community from its ancestral land', 'Must legal aid be free for an accused person who cannot pay?'];
+const tierOf = s => s == null ? null : s >= 0.80 ? ['Strong', 0] : s >= 0.72 ? ['Good', 1] : s >= 0.65 ? ['Possible', 2] : ['Related', 3];
+$('#ask-ex').innerHTML = 'Try: ' + ASK_EX.map((q, i) => `<a href="#ask" data-askex="${i}">${esc(q)}</a>`).join(' · ');
+document.addEventListener('click', e => { const x = e.target.closest('[data-askex]'); if (x) { e.preventDefault(); $('#ask-q').value = ASK_EX[+x.dataset.askex]; runAsk(); } });
+$('#ask-run').addEventListener('click', runAsk);
+$('#ask-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runAsk(); } });
+async function runAsk() {
+  const q = $('#ask-q').value.trim(), out = $('#ask-out');
+  if (q.length < 3) { out.innerHTML = '<p class="empty">Type a question of a few words.</p>'; return; }
+  out.innerHTML = '<p class="note">Searching by meaning…</p>';
+  let r;
+  try {
+    const res = await fetch(ASK_URL, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question: q, body: $('#ask-body').value || undefined, resolutions: $('#ask-inst').checked ? 'all' : 'substantive'})});
+    r = await res.json();
+    if (!res.ok) throw new Error(r.error || res.status);
+  } catch (err) { out.innerHTML = `<p class="empty">Ask is not available right now (${esc(String(err.message || err))}). Search and Check still work.</p>`; return; }
+  if (!allLoaded) { await new Promise(ok => { const t = setInterval(() => { if (allLoaded) { clearInterval(t); ok(); } }, 200); }); }
+  const secs = r.sections.filter(s => s.docs.length);
+  let h = r.notes && r.notes.length ? `<p class="note">${r.notes.map(esc).join(' · ')}</p>` : '';
+  if (!secs.length) h += '<p class="empty">Nothing close enough to the question. Try other words, or Search for exact words.</p>';
+  for (const s of secs) {
+    h += `<section class="ask-sec"><h2>${esc(s.label)}</h2><p class="about">${esc(s.about)}</p>`;
+    for (const x of s.docs) {
+      const d = BY_ID[x.id]; if (!d) continue;
+      const tier = tierOf(x.score);
+      h += `<div class="ask-doc"><div class="t"><a href="#doc-${esc(d.id)}" data-open="${d.i}" data-at="${x.paras[0] ? x.paras[0].g : ''}">${esc(d.name)}</a> ${tier ? `<span class="tier t${tier[1]}">${tier[0]}</span>` : ''}</div>
+        <div class="m">${esc([BODY_SHORT[d.b], d.t, d.num, d.d ? dtext(d) : d.y, d.st.join(', ')].filter(Boolean).join(' · '))}</div>`;
+      for (const p of x.paras) {
+        const row = PARAS[p.g]; if (!row) continue;
+        h += `<div class="ask-p"><a href="#doc-${esc(d.id)}" data-open="${d.i}" data-at="${p.g}">${row[1] != null ? '¶ ' + row[1] : pgl(row)}</a><div>${esc(row[4])}</div></div>`;
+      }
+      h += '</div>';
+    }
+    h += '</section>';
+  }
+  out.innerHTML = h;
+}
 $('#ck-sample').addEventListener('click', () => { $('#ck-text').value = CK_SAMPLE; runCheck(); });
 $('#ck-clear').addEventListener('click', () => { $('#ck-text').value = ''; $('#ck-out').innerHTML = ''; });
 $('#ck-quotes').addEventListener('change', () => { if ($('#ck-text').value.trim()) runCheck(); });
