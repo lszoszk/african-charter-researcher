@@ -1,20 +1,21 @@
-# Banjul Researcher
+# African Charter Researcher
 
-**Live:** https://lszoszk.github.io/banjul-researcher/
+**Live:** https://lszoszk.github.io/african-charter-researcher/
 
-A search engine over the decisions of the African Commission on Human and Peoples' Rights (Banjul) and the judgments, rulings, orders and separate opinions of the African Court on Human and Peoples' Rights (Arusha), the Commission's general comments, principles and guidelines, concluding observations on State reports and resolutions, and the decisions and general comments of the African Committee of Experts on the Rights and Welfare of the Child (ACERWC), at the level of the numbered paragraph. The name comes from the Banjul Charter, as the African Charter on Human and Peoples' Rights is often called.
+A search engine over the decisions of the African Commission on Human and Peoples' Rights (Banjul) and the judgments, rulings, orders and separate opinions of the African Court on Human and Peoples' Rights (Arusha), the Commission's general comments, principles and guidelines, concluding observations on State reports and resolutions, and the decisions and general comments of the African Committee of Experts on the Rights and Welfare of the Child (ACERWC), at the level of the numbered paragraph. The name comes from the African Charter on Human and Peoples' Rights and the African Charter on the Rights and Welfare of the Child, the main treaties of the three bodies. Until December 2026 the tool was called Banjul Researcher, and its old address redirects here.
 
-Corpus built on 2026-12-02: 1,759 documents (32 of them general comments and guidelines, 42 concluding observations, 579 resolutions) and 88,983 paragraphs, plus 57 unofficial English machine translations of documents published only in French (decisions and concluding observations of the Commission, decisions of the ACERWC).
+Corpus built on 2026-12-03: 1,759 documents (32 of them general comments and guidelines, 42 concluding observations, 579 resolutions) and 88,983 paragraphs, plus 57 unofficial English machine translations of documents published only in French (decisions and concluding observations of the Commission, decisions of the ACERWC).
 
 ## What it does
 
 - **Search** every paragraph with phrases, `OR`, `NOT`, prefixes (`indigen*`) and field operators: `violation:7`, `nonviolation:2`, `article:ICCPR-14`, `state:Kenya`, `case:245/02`, `year:2015-2020`, `body:court`. Filters for the body, the type of decision, the respondent State, the year, the language and the operative part only. Results can be grouped by decision or listed by paragraph, and each paragraph links to the PDF at the right page and copies a citation. A link such as `?q="free legal assistance"` opens a search.
 - **Check** finds the citations of the Commission and the Court in a pasted text (communication and application numbers, "X v State", "cited above") and checks that the number exists and matches the name, that the pinpointed paragraph exists, and that a quotation matches the decision word for word. The text stays in the browser.
+- **Ask** a question in plain words: paragraphs are found by meaning (voyage-4-large vectors together with a word search, reranked by Voyage rerank-3) and shown in sections by the kind and weight of the source: case law, separate opinions, general comments and guidelines, concluding observations, resolutions. No answer is written; the paragraphs are quoted. The question goes to the tool's server and to Voyage AI (not stored).
 - **Statistics** of decisions by year, respondent State and article found violated.
 
 ## Use with your AI assistant
 
-The MCP server [mcp-banjul](https://github.com/lszoszk/mcp-banjul) offers the same search and citation check to Claude, ChatGPT and other assistants that support the Model Context Protocol. Connector address: `https://150.254.115.204/banjul-mcp/mcp` (Claude Code: `claude mcp add --transport http banjul https://150.254.115.204/banjul-mcp/mcp --scope user`).
+The MCP server [mcp-banjul](https://github.com/lszoszk/mcp-banjul) offers the same search and citation check to Claude, ChatGPT and other assistants that support the Model Context Protocol. Connector address: `https://150.254.115.204/banjul-mcp/mcp` (Claude Code: `claude mcp add --transport http african-charter https://150.254.115.204/banjul-mcp/mcp --scope user`).
 
 ## How the corpus was prepared
 
@@ -46,4 +47,4 @@ The site counts visits with GoatCounter, without cookies or personal data, and n
 
 Software: PolyForm Noncommercial 1.0.0 (`LICENSE`). Curated dataset (paragraphs, metadata, findings, themes, citation links, translations): CC BY-NC-SA 4.0 (`LICENSE-DATA`). The documents are the work of the Commission, the Court and the ACERWC (`NOTICE`). The project is not affiliated with or endorsed by any of these bodies, and it is a research aid that does not constitute legal advice.
 
-Szoszkiewicz, Ł. (2026). *Banjul Researcher* [search engine]. Adam Mickiewicz University, Poznań. https://lszoszk.github.io/banjul-researcher/
+Szoszkiewicz, Ł. (2026). *African Charter Researcher* [search engine]. Adam Mickiewicz University, Poznań. https://lszoszk.github.io/african-charter-researcher/

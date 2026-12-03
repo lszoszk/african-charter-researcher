@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Banjul Researcher — paragraph-level search over the African Commission, Court and ACERWC"
+title: "African Charter Researcher — paragraph-level search over the African Commission, Court and ACERWC"
 message: >-
   Cite this software using the metadata below. Legal propositions and quoted
   paragraphs should additionally cite the decision itself.
@@ -11,7 +11,7 @@ authors:
     affiliation: "Adam Mickiewicz University, Poznań"
     orcid: "https://orcid.org/0000-0001-6671-2893"
 abstract: >-
-  Banjul Researcher is a search engine over the decisions of the African
+  African Charter Researcher is a search engine over the decisions of the African
   Commission on Human and Peoples' Rights and the judgments, rulings, orders
   and separate opinions of the African Court on Human and Peoples' Rights,
   the Commission's general comments, principles and guidelines, concluding
@@ -32,7 +32,7 @@ keywords:
   - "human rights"
   - "legal information retrieval"
 license: "PolyForm-Noncommercial-1.0.0"
-repository-code: "https://github.com/lszoszk/banjul-researcher"
-url: "https://lszoszk.github.io/banjul-researcher/"
+repository-code: "https://github.com/lszoszk/african-charter-researcher"
+url: "https://lszoszk.github.io/african-charter-researcher/"
 version: "1.1.0"
-date-released: "2026-12-02"
+date-released: "2026-12-03"
