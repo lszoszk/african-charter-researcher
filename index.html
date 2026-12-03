@@ -24,7 +24,7 @@
   --rule: #c5cdc1; --rule-soft: #d9dfd5;
   --ink: #1b2321; --ink-2: #3b4542; --ink-3: #56615c;
   --accent: #1d5a50; --accent-2: #13443c; --accent-soft: #d6e8e2; --accent-edge: #94bdb2;
-  --ochre: #85570c; --mark: #f1dc9c; --mark-edge: #c9a64a;
+  --ochre: #85570c; --acerwc: #6b4f8c; --mark: #f1dc9c; --mark-edge: #c9a64a;
   --viol: #a1381d; --viol-soft: #f4e1da; --noviol: #3a6286; --noviol-soft: #dfe8f1;
   --f-display: "Spectral", "Iowan Old Style", Georgia, serif;
   --f-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
@@ -37,7 +37,7 @@
   --rule: #34403b; --rule-soft: #27312d;
   --ink: #e8ede6; --ink-2: #c6cec7; --ink-3: #98a39d;
   --accent: #79c2b0; --accent-2: #a5d9cb; --accent-soft: #1b3530; --accent-edge: #3b6b61;
-  --ochre: #d9a54a; --mark: #574a1d; --mark-edge: #9c8236;
+  --ochre: #d9a54a; --acerwc: #b79ad8; --mark: #574a1d; --mark-edge: #9c8236;
   --viol: #ef8d70; --viol-soft: #3a211b; --noviol: #8fb7dc; --noviol-soft: #1c2a38;
   --ok: #86c79a; --warn: #e2b04f; --bad: #ef8d70; --amb: #8fb7dc; --out: #a3aba6;
   color-scheme: dark } }
@@ -46,7 +46,7 @@
   --rule: #34403b; --rule-soft: #27312d;
   --ink: #e8ede6; --ink-2: #c6cec7; --ink-3: #98a39d;
   --accent: #79c2b0; --accent-2: #a5d9cb; --accent-soft: #1b3530; --accent-edge: #3b6b61;
-  --ochre: #d9a54a; --mark: #574a1d; --mark-edge: #9c8236;
+  --ochre: #d9a54a; --acerwc: #b79ad8; --mark: #574a1d; --mark-edge: #9c8236;
   --viol: #ef8d70; --viol-soft: #3a211b; --noviol: #8fb7dc; --noviol-soft: #1c2a38;
   --ok: #86c79a; --warn: #e2b04f; --bad: #ef8d70; --amb: #8fb7dc; --out: #a3aba6;
   color-scheme: dark }
@@ -213,6 +213,52 @@ mark { background: var(--mark); color: inherit; box-shadow: inset 0 -1px 0 var(-
 .hb .v { font: 400 12px var(--f-mono); color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
 .pair { display: grid; gap: 2px; }
 .pair .track { height: 9px; }
+.hbars.lab .hb { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 92px; font-size: 14.5px; }
+.sfil { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-block: 12px; border-block: 1px solid var(--rule); }
+.sfil .opt { align-items: center; }
+.sfil .sw { margin-right: 0; }
+.sfil input[type="number"] { width: 5.6em; padding: 3px 6px; border: 1px solid var(--rule); background: var(--card); font: 400 14px var(--f-mono); }
+.sfil select { max-width: 100%; padding: 4px 6px; border: 1px solid var(--rule); background: var(--card); font-size: 15px; }
+.sblock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.stats { grid-template-columns: minmax(0, 1fr); }
+.sbh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.sbh h2 { margin: 0; }
+.sbtools { display: flex; gap: 14px; }
+.sbn { margin: 0; max-width: 84ch; }
+.sbtab { overflow-x: auto; }
+.stbl { border-collapse: collapse; font: 400 13px var(--f-mono); font-variant-numeric: tabular-nums; }
+.stbl caption { text-align: left; padding-bottom: 6px; font-family: var(--f-body); }
+.stbl th, .stbl td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--rule-soft); text-align: right; white-space: nowrap; font-weight: 400; }
+.stbl th:first-child, .stbl td:first-child { text-align: left; }
+.stbl thead th { color: var(--ink-3); font-weight: 500; }
+.mx { overflow-x: auto; }
+.mx > table:not(.stbl) { border-collapse: separate; border-spacing: 2px; font: 400 12.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.mx th { font-weight: 500; color: var(--ink-3); padding: 2px 6px; white-space: nowrap; text-align: center; }
+.mx th.rowh { text-align: left; font: 400 14.5px var(--f-body); color: var(--ink); padding-left: 0; white-space: normal; min-width: 9em; }
+.mx td { padding: 0; text-align: center; }
+.mx td button, .mx .cellv { display: block; width: 100%; min-width: 38px; height: 28px; line-height: 28px; border: 0; padding: 0 6px; font: inherit; }
+.mx td button { cursor: pointer; }
+.mx td button:hover, .mx td button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.mx td.z { color: var(--rule); }
+.mx td.tot { padding-left: 8px; }
+.mx .stbl th, .mx .stbl td { padding: 4px 14px 4px 0; text-align: right; }
+.mx .stbl th:first-child { text-align: left; }
+.sq { cursor: pointer; border-bottom: 1px dotted var(--ink-3); }
+.sq:hover, .sq:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+.ycol[data-sq], .track i[data-sq] { cursor: pointer; }
+.ycol[data-sq]:hover { background: var(--paper-2); }
+.track i[data-sq]:hover { opacity: .8; }
+.ogrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 22px 34px; }
+.ogrid .hb { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 78px; font-size: 14.5px; }
+.oh { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 500 16px var(--f-display); }
+.oh .sw { margin: 0; }
+.om { margin: 8px 0 0; }
+.kv { white-space: nowrap; }
+.rng { position: relative; height: 14px; background: var(--paper-2); }
+.rng i { position: absolute; top: 0; bottom: 0; display: block; }
+.rng b { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--ink); }
+.rng.ax { background: none; height: 16px; }
+.rng.ax em { position: absolute; transform: translateX(-50%); font: normal 400 10.5px var(--f-mono); color: var(--ink-3); }
 
 
 .mtbox { border: 1px dashed var(--ochre) !important; padding: 10px 12px !important; }
@@ -959,59 +1005,237 @@ function drawerAction(a) {
 })();
 
 /* ---------- statistics ---------- */
+// Filters of the Statistics view (body, years, State). Every count opens the decisions behind it in Search, with the
+// rail set to the same filters, so the number of results equals the number in the chart.
+const ST = {court: true, comm: true, acerwc: true, y1: null, y2: null, state: ''};
+const SBODY = {Court: {k: 'court', c: 'var(--accent)', n: 'African Court'}, Commission: {k: 'comm', c: 'var(--ochre)', n: 'African Commission'}, Committee: {k: 'acerwc', c: 'var(--acerwc)', n: 'ACERWC'}};
+const BODIES = ['Court', 'Commission', 'Committee'];
+const bodiesOn = () => BODIES.filter(b => ST[SBODY[b].k]);
+const stPass = d => !d.mt && ST[SBODY[d.b].k] && (!ST.y1 || (d.y && d.y >= ST.y1)) && (!ST.y2 || (d.y && d.y <= ST.y2)) && (!ST.state || d.st.includes(ST.state));
+const codeLab = c => c.startsWith('Charter ') ? 'Art. ' + c.slice(8) : c;
+const codeOp = c => c.startsWith('Charter ') ? c.slice(8) : c.replace(' ', '-');
+const qv = s => /[\s'’"]/.test(s) ? `"${s.replace(/"/g, '')}"` : s;   // a field value in a query
+// the year in the case number (the year of registration): 014/2017 -> 2017, 245/02 -> 2002, 0027/Com/002/2025 -> 2025
+const caseYear = d => { let y = null; (d.num || '').replace(/\/\s*(\d{4}|\d{2})(?!\d)/g, (m, x) => { let n = +x; if (n < 100) n += n >= 80 ? 1900 : 2000; if (y === null || n < y) y = n; return m; }); return y; };
+const qtl = (a, p) => { const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * p, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const tot = x => BODIES.reduce((n, b) => n + (x[b] || 0), 0);
+const legendB = () => `<div class="legend">${bodiesOn().map(b => `<span><i class="sw" style="background:${SBODY[b].c}"></i>${SBODY[b].n}</span>`).join('')}</div>`;
+const segs = (x, max) => bodiesOn().map(b => x[b] ? `<i style="width:${100 * x[b] / max}%;background:${SBODY[b].c}" title="${SBODY[b].n}: ${x[b]}"></i>` : '').join('');
+const shade = (v, max, color) => { const p = Math.round(12 + 88 * v / max); return `background:color-mix(in srgb, ${color} ${p}%, var(--paper-2));color:${p > 55 ? 'var(--paper)' : 'var(--ink)'}`; };
+const per = y => Math.floor(y / 5) * 5;   // five-year periods: 1985-89, 1990-94, ...
+const SB = {};   // the table behind each chart, for its Table and CSV buttons
+
+function sblock(id, title, note, body, head, rows) {
+  SB[id] = {head, rows};
+  return `<section class="sblock"><div class="sbh"><h2 class="label">${title}</h2><span class="sbtools"><button type="button" class="linkbtn" data-sbtab="${id}" aria-expanded="false">Table</button><button type="button" class="linkbtn" data-sbcsv="${id}">CSV</button></span></div>${note ? `<p class="note sbn">${note}</p>` : ''}${body}<div class="sbtab" id="sbt-${id}" hidden></div></section>`;
+}
+const sbTable = id => `<table class="stbl"><thead><tr>${SB[id].head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${SB[id].rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+function sbCsv(id) {
+  const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const filt = [bodiesOn().map(b => SBODY[b].n).join(' + '), ST.y1 || ST.y2 ? `${ST.y1 || '…'}-${ST.y2 || '…'}` : '', ST.state].filter(Boolean).join(', ');
+  const txt = [[`African Charter Researcher, built ${INFO.built}; ${filt}`], SB[id].head, ...SB[id].rows].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], {type: 'text/csv;charset=utf-8'}));
+  a.download = `african-charter-researcher_${id}_${INFO.built}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function statsToSearch(o) {   // o: data-sq (query), data-sk (kinds), data-sty (types), data-sfm (finding), data-sth (theme)
+  resetRail();
+  const kinds = (o.sk || 'dec').split(',');
+  ['dec', 'op', 'soft', 'co', 'res'].forEach(k => { $('#f-' + k).checked = kinds.includes(k); });
+  $('#f-court').checked = ST.court; $('#f-comm').checked = ST.comm; $('#f-acerwc').checked = ST.acerwc;
+  $('#f-y1').value = ST.y1 || ''; $('#f-y2').value = ST.y2 || ''; $('#f-state').value = ST.state;
+  if (o.sty) { const ts = o.sty.split(';'); $$('#f-types input').forEach(x => { x.checked = ts.includes(x.value); }); }
+  if (o.sfm) $(`input[name="f-fm"][value="${o.sfm}"]`).checked = true;
+  if (o.sth) $('#f-theme').value = o.sth;
+  $('#q').value = o.sq || ''; S.sort = 'new';
+  location.hash = 'search'; run();
+}
+
 function stats() {
-  const topCited = DOCS.filter(d => !d.mt && d.ncb && d.kind !== 'soft').sort((a, b) => b.ncb - a.ncb).slice(0, 15), maxCited = topCited.length ? topCited[0].ncb : 1;
-  const topSoft = DOCS.filter(d => d.ncb && d.kind === 'soft').sort((a, b) => b.ncb - a.ncb).slice(0, 10), maxSoft = topSoft.length ? topSoft[0].ncb : 1;
   const v = $('#v-statistics'); if (v.dataset.done) return;
-  const dec = DOCS.filter(d => d.kind === 'decision' && !d.mt && d.b !== 'Committee');  // the charts compare the Court and the Commission
-  const court = dec.filter(d => d.b === 'Court'), comm = dec.filter(d => d.b === 'Commission');
-  const years = {}; let y0 = 9999, y1 = 0;
-  dec.forEach(d => { if (!d.y) return; years[d.y] = years[d.y] || {c: 0, m: 0}; years[d.y][d.b === 'Court' ? 'c' : 'm']++; y0 = Math.min(y0, d.y); y1 = Math.max(y1, d.y); });
-  let maxY = 0; for (let y = y0; y <= y1; y++) { const x = years[y] || {c: 0, m: 0}; maxY = Math.max(maxY, x.c + x.m); }
-  let cols = '', axis = '';
-  for (let y = y0; y <= y1; y++) {
-    const x = years[y] || {c: 0, m: 0};
-    cols += `<div class="ycol" title="${y}: ${x.c} Court, ${x.m} Commission"><i style="height:${100 * x.c / maxY}%;background:var(--accent)"></i><i style="height:${100 * x.m / maxY}%;background:var(--ochre)"></i></div>`;
-    axis += `<span>${y % 5 === 0 ? y : ''}</span>`;
-  }
-  const st = {}; dec.forEach(d => d.st.forEach(s => { st[s] = st[s] || {c: 0, m: 0}; st[s][d.b === 'Court' ? 'c' : 'm']++; }));
-  const topSt = Object.entries(st).sort((a, b) => (b[1].c + b[1].m) - (a[1].c + a[1].m)).slice(0, 15);
-  const maxSt = topSt.length ? topSt[0][1].c + topSt[0][1].m : 1;
-  const merits = dec.filter(d => d.v.length || d.nv.length);
-  const art = {}; merits.forEach(d => d.v.forEach(c => { if (!c.startsWith('Charter ')) return; art[c] = art[c] || {c: 0, m: 0}; art[c][d.b === 'Court' ? 'c' : 'm']++; }));
-  const topArt = Object.entries(art).sort((a, b) => (b[1].c + b[1].m) - (a[1].c + a[1].m)).slice(0, 14);
-  const maxArt = Math.max(1, ...topArt.map(([, x]) => Math.max(x.c, x.m)));
-  const thc = {}; dec.forEach(d => (d.th || []).forEach(([t]) => { thc[t] = thc[t] || {c: 0, m: 0}; thc[t][d.b === 'Court' ? 'c' : 'm']++; }));
-  const topTh = Object.entries(thc).sort((a, b) => (b[1].c + b[1].m) - (a[1].c + a[1].m)).slice(0, 20), maxTh = Math.max(1, ...topTh.map(([, x]) => x.c + x.m));
+  const states = [...new Set(DOCS.filter(d => !d.mt && d.kind === 'decision').flatMap(d => d.st))].sort((a, b) => a.localeCompare(b));
+  const ys = DOCS.map(d => d.y).filter(Boolean);
   v.innerHTML = `<div class="stats">
-    <div><div class="eyebrow">Statistics</div><h1 class="rh">What the corpus holds</h1><p class="rsub">Counts of documents in this search engine as built on ${esc(INFO.built)}. Duplicated files are counted once.</p></div>
-    <div class="tiles">
-      <div class="tile"><span class="label">Court decisions</span><b>${court.length}</b></div>
-      <div class="tile"><span class="label">Commission decisions</span><b>${comm.length}</b></div>
-      <div class="tile"><span class="label">Separate opinions</span><b>${DOCS.filter(d => d.kind === 'opinion').length}</b></div>
-      <div class="tile"><span class="label">General comments, guidelines</span><b>${DOCS.filter(d => d.kind === 'soft').length}</b></div>
-      <div class="tile"><span class="label">ACERWC decisions</span><b>${DOCS.filter(d => !d.mt && d.b === 'Committee' && d.kind === 'decision').length}</b></div>
-      <div class="tile"><span class="label">Concluding observations</span><b>${DOCS.filter(d => !d.mt && d.kind === 'co').length}</b></div>
-      <div class="tile"><span class="label">Resolutions</span><b>${DOCS.filter(d => d.kind === 'res').length}</b></div>
-      <div class="tile"><span class="label">Paragraphs</span><b>${ORIG_PARAS.toLocaleString('en')}</b></div>
-      <div class="tile"><span class="label">Scans awaiting OCR</span><b>${INFO.pending}</b></div>
+    <div><div class="eyebrow">Statistics</div><h1 class="rh">What the corpus holds</h1><p class="rsub">Counts of documents in this search engine as built on ${esc(INFO.built)}. Duplicated files are counted once. Each number opens the decisions behind it in Search, and each chart has a table and a CSV file.</p></div>
+    <div class="sfil" role="group" aria-label="Filters for all charts">
+      ${BODIES.map(b => `<label class="opt"><input type="checkbox" data-sf="${SBODY[b].k}" checked><i class="sw" style="background:${SBODY[b].c}"></i>${SBODY[b].n}</label>`).join('')}
+      <span class="opt">Years <input type="number" data-sf="y1" inputmode="numeric" placeholder="${Math.min(...ys)}" aria-label="From year"> to <input type="number" data-sf="y2" inputmode="numeric" placeholder="${Math.max(...ys)}" aria-label="To year"></span>
+      <select data-sf="state" aria-label="Respondent State"><option value="">All respondent States</option>${states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>
+      <button type="button" class="linkbtn" data-sfreset>Reset</button>
     </div>
-    <div><h2 class="label" style="margin:0 0 10px">Decisions by year</h2><div class="legend"><span><i class="sw c"></i>African Court</span><span><i class="sw m"></i>African Commission</span><span class="note">tallest bar: ${maxY}</span></div>${INFO.pending ? `<p class="note" style="margin:6px 0 0">Not yet counted: ${INFO.pending} scans still in OCR, mostly Court decisions up to 2019 and Commission decisions from 2022.</p>` : ''}
-      <div class="years" style="margin-top:10px">${cols}</div><div class="yax">${axis}</div></div>
-    <div><h2 class="label" style="margin:0 0 10px">Respondent States with most decisions</h2><div class="legend"><span><i class="sw c"></i>Court</span><span><i class="sw m"></i>Commission</span></div>
-      <div class="hbars" style="margin-top:10px">${topSt.map(([s, x]) => `<div class="hb"><span>${esc(s)}</span><span class="track"><i style="width:${100 * x.c / maxSt}%;background:var(--accent)"></i><i style="width:${100 * x.m / maxSt}%;background:var(--ochre)"></i></span><span class="v">${x.c} + ${x.m}</span></div>`).join('')}</div></div>
-    ${topTh.length ? `<div><h2 class="label" style="margin:0 0 10px">Themes</h2><p class="note" style="margin:0 0 8px">Decisions with the theme (see About). Click a theme to see them.</p>
-      <div class="legend"><span><i class="sw c"></i>Court</span><span><i class="sw m"></i>Commission</span></div>
-      <div class="hbars wide" style="margin-top:10px">${topTh.map(([t, x]) => `<div class="hb"><span><span class="tchip" data-theme="${t}" role="button" tabindex="0">${esc(THEME[t][0])}</span></span><span class="track"><i style="width:${100 * x.c / maxTh}%;background:var(--accent)"></i><i style="width:${100 * x.m / maxTh}%;background:var(--ochre)"></i></span><span class="v">${x.c + x.m}</span></div>`).join('')}</div></div>` : ''}
-    <div><h2 class="label" style="margin:0 0 10px">Charter articles found violated</h2><p class="note" style="margin:0 0 8px">Decisions with a violation of the article in their operative part, extracted automatically (see About). ${INFO.pending ? 'Scans still in OCR are counted from their old text layer, which misses about a third of findings, so these numbers will rise.' : ''}</p>
-      <div class="legend"><span><i class="sw c"></i>Court</span><span><i class="sw m"></i>Commission</span></div>
-      <div class="hbars" style="margin-top:10px">${topArt.map(([c, x]) => `<div class="hb"><span>Art. ${esc(c.split(' ')[1])}</span><span class="pair"><span class="track"><i style="width:${100 * x.c / maxArt}%;background:var(--accent)"></i></span><span class="track"><i style="width:${100 * x.m / maxArt}%;background:var(--ochre)"></i></span></span><span class="v">${x.c} / ${x.m}</span></div>`).join('')}</div></div>
-    <div><h2 class="label" style="margin:0 0 10px">Most cited decisions</h2><p class="note" style="margin:0 0 8px">Number of other decisions that cite them, found automatically (see About).</p>
-      <div class="hbars wide" style="margin-top:10px">${topCited.map(d => `<div class="hb"><span><a href="#doc-${esc(d.id)}" data-open="${d.i}">${esc(d.name.length > 60 ? d.name.slice(0, 58) + '…' : d.name)}</a> <span class="note">${d.y || ''}</span></span><span class="track"><i style="width:${100 * d.ncb / maxCited}%;background:${d.b === 'Court' ? 'var(--accent)' : 'var(--ochre)'}"></i></span><span class="v">${d.ncb}</span></div>`).join('')}</div></div>
-    ${topSoft.length ? `<div><h2 class="label" style="margin:0 0 10px">Most cited general comments and guidelines</h2><p class="note" style="margin:0 0 8px">Number of decisions that cite them, found automatically (see About).</p>
-      <div class="hbars wide" style="margin-top:10px">${topSoft.map(d => `<div class="hb"><span><a href="#doc-${esc(d.id)}" data-open="${d.i}">${esc(d.name.length > 60 ? d.name.slice(0, 58) + '…' : d.name)}</a> <span class="note">${d.y || ''}</span></span><span class="track"><i style="width:${100 * d.ncb / maxSoft}%;background:var(--ochre)"></i></span><span class="v">${d.ncb}</span></div>`).join('')}</div></div>` : ''}
-  </div>`;
+    <div id="st-body" class="stats"></div></div>`;
+  v.addEventListener('change', e => {
+    const f = e.target.closest('[data-sf]'); if (!f) return;
+    const k = f.dataset.sf; ST[k] = f.type === 'checkbox' ? f.checked : k === 'state' ? f.value : (parseInt(f.value, 10) || null); drawStats();
+  });
+  v.addEventListener('click', e => {
+    if (e.target.closest('[data-sfreset]')) {
+      Object.assign(ST, {court: true, comm: true, acerwc: true, y1: null, y2: null, state: ''});
+      v.querySelectorAll('[data-sf]').forEach(f => { if (f.type === 'checkbox') f.checked = true; else f.value = ''; }); drawStats(); return;
+    }
+    const sq = e.target.closest('[data-sq]'); if (sq) { statsToSearch(sq.dataset); return; }
+    const tb = e.target.closest('[data-sbtab]');
+    if (tb) { const box = $('#sbt-' + tb.dataset.sbtab); if (!box.innerHTML) box.innerHTML = sbTable(tb.dataset.sbtab); box.hidden = !box.hidden; tb.setAttribute('aria-expanded', String(!box.hidden)); tb.textContent = box.hidden ? 'Table' : 'Hide table'; return; }
+    const cs = e.target.closest('[data-sbcsv]'); if (cs) sbCsv(cs.dataset.sbcsv);
+  });
+  v.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-sq][role="button"]')) { e.preventDefault(); statsToSearch(e.target.dataset); } });
   v.dataset.done = 1;
+  drawStats();
+}
+
+function drawStats() {
+  const box = $('#st-body'), on = bodiesOn(), sel = DOCS.filter(stPass), dec = sel.filter(d => d.kind === 'decision');
+  const cnt = f => sel.filter(f).length;
+  const FIND = 'Findings: the Court\'s from the operative part, the Commission\'s and the ACERWC\'s read by a language model with a quotation checked against the text (see About).';
+  let h = `<div class="tiles">${on.map(b => `<div class="tile"><span class="label">${SBODY[b].n} decisions</span><b>${dec.filter(d => d.b === b).length.toLocaleString('en')}</b></div>`).join('')}
+    ${[['Separate opinions', 'opinion'], ['General comments, guidelines', 'soft'], ['Concluding observations', 'co'], ['Resolutions', 'res']].map(([l, k]) => [l, cnt(d => d.kind === k)]).filter(([, n]) => n).map(([l, n]) => `<div class="tile"><span class="label">${l}</span><b>${n}</b></div>`).join('')}
+    <div class="tile"><span class="label">Paragraphs</span><b>${sel.reduce((n, d) => n + d.c, 0).toLocaleString('en')}</b></div>
+    ${INFO.pending ? `<div class="tile"><span class="label">Scans awaiting OCR</span><b>${INFO.pending}</b></div>` : ''}</div>`;
+  if (!dec.length) { box.innerHTML = h + '<p class="note">No decisions match these filters.</p>'; return; }
+
+  // decisions by year
+  const yrs = {}; let y0 = 9999, y1 = 0;
+  dec.forEach(d => { if (!d.y) return; const x = yrs[d.y] = yrs[d.y] || {}; x[d.b] = (x[d.b] || 0) + 1; y0 = Math.min(y0, d.y); y1 = Math.max(y1, d.y); });
+  let maxY = 1, cols = '', axis = ''; const yrows = [];
+  for (let y = y0; y <= y1; y++) maxY = Math.max(maxY, tot(yrs[y] || {}));
+  for (let y = y0; y <= y1; y++) {
+    const x = yrs[y] || {};
+    cols += `<div class="ycol" data-sq="year:${y}" title="${y}: ${on.map(b => `${x[b] || 0} ${SBODY[b].n}`).join(', ')}">${on.map(b => `<i style="height:${100 * (x[b] || 0) / maxY}%;background:${SBODY[b].c}"></i>`).join('')}</div>`;
+    axis += `<span>${y % 5 === 0 ? y : ''}</span>`; yrows.push([y, ...on.map(b => x[b] || 0), tot(x)]);
+  }
+  const noYear = dec.filter(d => !d.y).length;
+  h += sblock('years', 'Decisions by year', `Click a year to read its decisions. Tallest bar: ${maxY}.${noYear ? ` ${noYear} decisions without a known year are left out.` : ''}`,
+    legendB() + `<div class="years" aria-hidden="true">${cols}</div><div class="yax" aria-hidden="true">${axis}</div>`, ['Year', ...on.map(b => SBODY[b].n), 'Total'], yrows);
+
+  // what the bodies decided
+  const ORDER = ['Order (provisional measures)', 'Order (procedural)', 'Struck out', 'Withdrawn', 'Ruling (jurisdiction / admissibility)', 'Decision on admissibility', 'Amicable settlement', 'Judgment (merits)', 'Judgment (merits and reparations)', 'Decision on the merits', 'Judgment (reparations)', 'Judgment (review)', 'Judgment (interpretation)', 'Decision on review', 'Advisory opinion'];
+  const ord = t => { const i = ORDER.indexOf(t); return i < 0 ? 99 : i; };
+  const isMerits = d => /merits/i.test(d.t);
+  let ob = ''; const orows = [];
+  on.forEach(b => {
+    const ds = dec.filter(d => d.b === b); if (!ds.length) return;
+    const tc = {}; ds.forEach(d => { tc[d.t] = (tc[d.t] || 0) + 1; });
+    const ts = Object.keys(tc).sort((a, c) => ord(a) - ord(c)), mx = Math.max(...Object.values(tc));
+    const mer = ds.filter(isMerits), mv = mer.filter(d => d.v.length), mty = [...new Set(mer.map(d => b + '|' + d.t))].join(';');
+    ob += `<div class="obody"><h3 class="oh"><i class="sw" style="background:${SBODY[b].c}"></i>${SBODY[b].n} <span class="note">${ds.length} decisions</span></h3><div class="hbars">${ts.map(t => `<div class="hb"><span><span class="sq" role="button" tabindex="0" data-sq="" data-sty="${esc(b + '|' + t)}">${esc(t)}</span></span><span class="track"><i style="width:${100 * tc[t] / mx}%;background:${SBODY[b].c}"></i></span><span class="v">${tc[t]} · ${pct(tc[t], ds.length)}%</span></div>`).join('')}</div>
+      ${mer.length ? `<p class="note om">On the merits, a violation was found in <span class="sq" role="button" tabindex="0" data-sq="" data-sty="${esc(mty)}" data-sfm="v">${mv.length} of ${mer.length}</span> decisions (${pct(mv.length, mer.length)}%).</p>` : ''}</div>`;
+    ts.forEach(t => orows.push([SBODY[b].n, t, tc[t], pct(tc[t], ds.length) + '%']));
+    if (mer.length) orows.push([SBODY[b].n, 'On the merits: with a violation found', mv.length, `${pct(mv.length, mer.length)}% of ${mer.length}`]);
+  });
+  h += sblock('outcomes', 'What the bodies decided', 'Decisions by type, as the bodies label them. One case can have several decisions (provisional measures, admissibility, merits, reparations). Click a type to read its decisions.',
+    `<div class="ogrid">${ob}</div>`, ['Body', 'Type of decision', 'Decisions', 'Share'], orows);
+
+  // articles found violated, by respondent State
+  const scnt = {}, ccnt = {}, cell = {};
+  dec.forEach(d => {
+    if (!d.v.length) return;
+    const cs = d.v.filter(c => /^(Charter|ACRWC) /.test(c));
+    d.st.forEach(s => { scnt[s] = (scnt[s] || 0) + 1; cs.forEach(c => { cell[s + '|' + c] = (cell[s + '|' + c] || 0) + 1; }); });
+    cs.forEach(c => { ccnt[c] = (ccnt[c] || 0) + 1; });
+  });
+  const mS = Object.keys(scnt).sort((a, b) => scnt[b] - scnt[a] || a.localeCompare(b)).slice(0, 12);
+  const mC = Object.keys(ccnt).sort((a, b) => ccnt[b] - ccnt[a] || a.localeCompare(b, 'en', {numeric: true})).slice(0, 12);
+  if (mS.length && mC.length) {
+    const mMax = Math.max(1, ...mS.flatMap(s => mC.map(c => cell[s + '|' + c] || 0)));
+    const td = (s, c) => { const n = cell[s + '|' + c] || 0; return n ? `<td><button type="button" data-sq="violation:${esc(codeOp(c))} state:${esc(qv(s))}" style="${shade(n, mMax, 'var(--viol)')}" title="${esc(s)}, ${esc(codeLab(c))}: ${n} decision${n === 1 ? '' : 's'} with a violation">${n}</button></td>` : '<td class="z">·</td>'; };
+    h += sblock('matrix', 'Articles found violated, by respondent State',
+      `Decisions finding a violation of the article by the State, for the ${mS.length} States and ${mC.length} articles with most violations found (articles of the African Charter, and of the ACRWC for the ACERWC). The layout follows the European Court's table of violations by Article and by State; here each number opens the decisions. ${FIND}`,
+      `<div class="mx"><table><thead><tr><th></th>${mC.map(c => `<th scope="col"><span class="sq" role="button" tabindex="0" data-sq="violation:${esc(codeOp(c))}">${esc(codeLab(c))}</span></th>`).join('')}<th scope="col">Any</th></tr></thead><tbody>${mS.map(s => `<tr><th scope="row" class="rowh">${esc(s)}</th>${mC.map(c => td(s, c)).join('')}<td class="tot"><span class="sq" role="button" tabindex="0" data-sq="state:${esc(qv(s))}" data-sfm="v">${scnt[s]}</span></td></tr>`).join('')}</tbody></table></div>`,
+      ['State', ...mC.map(codeLab), 'Decisions with any violation'], mS.map(s => [s, ...mC.map(c => cell[s + '|' + c] || 0), scnt[s]]));
+  }
+
+  // alleged and decided
+  const ac = {};
+  dec.forEach(d => (d.al || []).forEach(c => { if (!/^(Charter|ACRWC) /.test(c)) return; const x = ac[c] = ac[c] || {n: 0, v: 0, nv: 0}; x.n++; if (d.v.includes(c)) x.v++; else if (d.nv.includes(c)) x.nv++; }));
+  const aC = Object.keys(ac).sort((a, b) => ac[b].n - ac[a].n || a.localeCompare(b, 'en', {numeric: true})).slice(0, 14), aMax = Math.max(1, ...aC.map(c => ac[c].n));
+  if (aC.length) h += sblock('alleged', 'Alleged and decided',
+    `Decisions in which the article was alleged to be violated or was ruled on: <span class="kv"><i class="sw" style="background:var(--viol)"></i>violation found</span> <span class="kv"><i class="sw" style="background:var(--noviol)"></i>no violation</span> <span class="kv"><i class="sw" style="background:color-mix(in srgb, var(--ink-3) 40%, var(--paper-2))"></i>no finding on the article</span> (inadmissible, struck out, not reached or not yet decided). The percentage is the share of violations among the decisions that ruled on the article. Click the article or a coloured part to read the decisions. ${FIND}`,
+    `<div class="hbars">${aC.map(c => { const x = ac[c], o = x.n - x.v - x.nv, op = esc(codeOp(c)); return `<div class="hb"><span><span class="sq" role="button" tabindex="0" data-sq="alleged:${op}">${esc(codeLab(c))}</span></span><span class="track">${x.v ? `<i data-sq="violation:${op}" style="width:${100 * x.v / aMax}%;background:var(--viol)" title="violation found: ${x.v}"></i>` : ''}${x.nv ? `<i data-sq="nonviolation:${op}" style="width:${100 * x.nv / aMax}%;background:var(--noviol)" title="no violation: ${x.nv}"></i>` : ''}${o ? `<i style="width:${100 * o / aMax}%;background:color-mix(in srgb, var(--ink-3) 40%, var(--paper-2))" title="no finding on the article: ${o}"></i>` : ''}</span><span class="v">${x.v + x.nv ? pct(x.v, x.v + x.nv) + '%' : '–'} · ${x.n}</span></div>`; }).join('')}</div>`,
+    ['Article', 'Alleged or ruled on', 'Violation found', 'No violation', 'No finding', 'Violations among decisions ruling on it'],
+    aC.map(c => { const x = ac[c]; return [codeLab(c), x.n, x.v, x.nv, x.n - x.v - x.nv, x.v + x.nv ? pct(x.v, x.v + x.nv) + '%' : '']; }));
+
+  // time to a decision (estimate from the year in the case number)
+  const TG = [['on the merits', isMerits], ['on admissibility or jurisdiction', d => /admissib|jurisdiction/i.test(d.t)]];
+  const lag = d => { const c = caseYear(d); return c && d.y && c >= 1987 && c <= d.y && d.y - c <= 30 ? d.y - c : null; };
+  const tr = []; let tMax = 1;
+  on.forEach(b => TG.forEach(([g, f]) => {
+    const ds = dec.filter(d => d.b === b && f(d)), ls = ds.map(lag).filter(x => x !== null);
+    if (ls.length < 5) return;
+    const r = {b, g, n: ls.length, q1: qtl(ls, .25), md: qtl(ls, .5), q3: qtl(ls, .75), ty: [...new Set(ds.map(d => b + '|' + d.t))].join(';')};
+    tMax = Math.max(tMax, r.q3); tr.push(r);
+  }));
+  if (tr.length) {
+    tMax = Math.ceil(tMax) + 1;
+    const ticks = []; for (let t = 0; t <= tMax; t += tMax > 12 ? 5 : 2) ticks.push(t);
+    const mp = {}, pset = new Set();   // median years to a decision on the merits, by period of the decision
+    dec.filter(isMerits).forEach(d => { const l = lag(d); if (l === null) return; const k = d.b + '|' + per(d.y); (mp[k] = mp[k] || []).push(l); pset.add(per(d.y)); });
+    const ps = [...pset].sort((a, b) => a - b), mb = on.filter(b => ps.some(p => (mp[b + '|' + p] || []).length));
+    h += sblock('time', 'Time to a decision',
+      `Years from the year in the communication or application number (the year the case was registered) to the year of the decision: an estimate, since the Commission and the ACERWC give only the year of their decisions. The bar runs from the first to the third quartile, the line marks the median. For the Court, AJUDATA gives exact dates on its <a href="https://ajudata.african-court.org/dashboard/cases" target="_blank" rel="noopener">cases dashboard</a>. Click a row to read its decisions.`,
+      `<div class="hbars lab">${tr.map(r => `<div class="hb"><span><span class="sq" role="button" tabindex="0" data-sq="" data-sty="${esc(r.ty)}">${SBODY[r.b].n}, ${r.g}</span></span><span class="rng" title="quartiles ${r.q1.toFixed(1)}–${r.q3.toFixed(1)}, median ${r.md.toFixed(1)} years, ${r.n} decisions"><i style="left:${100 * r.q1 / tMax}%;width:${Math.max(.6, 100 * (r.q3 - r.q1) / tMax)}%;background:${SBODY[r.b].c}"></i><b style="left:${100 * r.md / tMax}%"></b></span><span class="v">${r.md.toFixed(1)} y · ${r.n}</span></div>`).join('')}
+        <div class="hb rax" aria-hidden="true"><span></span><span class="rng ax">${ticks.map(t => `<em style="left:${100 * t / tMax}%">${t}</em>`).join('')}</span><span class="v">years</span></div></div>
+        ${mb.length && ps.length > 1 ? `<div class="mx"><table class="stbl"><caption class="note">Median years to a decision on the merits, by period of the decision (number of decisions)</caption><thead><tr><th></th>${ps.map(p => `<th scope="col">${p}–${String(p + 4).slice(2)}</th>`).join('')}</tr></thead><tbody>${mb.map(b => `<tr><th scope="row">${SBODY[b].n}</th>${ps.map(p => { const a = mp[b + '|' + p] || []; return `<td>${a.length >= 3 ? `${qtl(a, .5).toFixed(1)} <span class="note">(${a.length})</span>` : a.length ? `<span class="note">(${a.length})</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : ''}`,
+      ['Body', 'Decisions', 'Decisions with a year in the number', 'First quartile', 'Median', 'Third quartile'], tr.map(r => [SBODY[r.b].n, r.g, r.n, r.q1.toFixed(1), r.md.toFixed(1), r.q3.toFixed(1)]));
+  }
+
+  // themes over time
+  const yd = dec.filter(d => d.y && d.thi.size);
+  if (yd.length) {
+    const ymax = Math.max(...yd.map(d => d.y)), pn = {}, tc = {}, tpc = {};
+    dec.filter(d => d.y).forEach(d => { pn[per(d.y)] = (pn[per(d.y)] || 0) + 1; });
+    yd.forEach(d => d.thi.forEach(t => { tc[t] = (tc[t] || 0) + 1; const k = t + '|' + per(d.y); tpc[k] = (tpc[k] || 0) + 1; }));
+    const pers = [...new Set(yd.map(d => per(d.y)))].sort((a, b) => a - b);
+    const tT = Object.keys(tc).map(Number).sort((a, b) => tc[b] - tc[a] || a - b).slice(0, 16);
+    const sh = (t, p) => (tpc[t + '|' + p] || 0) / (pn[p] || 1), shMax = Math.max(.01, ...tT.flatMap(t => pers.map(p => sh(t, p))));
+    const plab = p => `${p}–${String(Math.min(p + 4, ymax)).slice(2)}`;
+    h += sblock('themes', 'Themes over time',
+      `Decisions with the theme in each five-year period (see About for the themes). The shade shows the share of the period's decisions, so that busy and quiet periods can be compared. Click a number to read the decisions.`,
+      `<div class="mx"><table><thead><tr><th></th>${pers.map(p => `<th scope="col">${plab(p)}<br><span class="note">${pn[p]}</span></th>`).join('')}</tr></thead><tbody>${tT.map(t => `<tr><th scope="row" class="rowh"><span class="sq" role="button" tabindex="0" data-sq="" data-sth="${t}">${esc(THEME[t][0])}</span></th>${pers.map(p => { const n = tpc[t + '|' + p] || 0; return n ? `<td><button type="button" data-sq="year:${p}-${p + 4}" data-sth="${t}" style="${shade(sh(t, p), shMax, 'var(--accent)')}" title="${esc(THEME[t][0])}, ${plab(p)}: ${n} of ${pn[p]} decisions (${pct(n, pn[p])}%)">${n}</button></td>` : '<td class="z">·</td>'; }).join('')}</tr>`).join('')}</tbody></table></div>`,
+      ['Theme', ...pers.map(plab)], tT.map(t => [THEME[t][0], ...pers.map(p => tpc[t + '|' + p] || 0)]));
+  }
+
+  // respondent States
+  const sc = {}; dec.forEach(d => d.st.forEach(s => { const x = sc[s] = sc[s] || {}; x[d.b] = (x[d.b] || 0) + 1; }));
+  const topSt = Object.entries(sc).sort((a, b) => tot(b[1]) - tot(a[1]) || a[0].localeCompare(b[0])).slice(0, 15), maxSt = Math.max(1, ...topSt.map(([, x]) => tot(x)));
+  if (topSt.length) h += sblock('states', 'Respondent States with most decisions', 'Click a State to read its decisions.',
+    legendB() + `<div class="hbars">${topSt.map(([s, x]) => `<div class="hb"><span><span class="sq" role="button" tabindex="0" data-sq="state:${esc(qv(s))}">${esc(s)}</span></span><span class="track">${segs(x, maxSt)}</span><span class="v" title="${on.map(b => `${SBODY[b].n}: ${x[b] || 0}`).join(', ')}">${tot(x)}</span></div>`).join('')}</div>`,
+    ['State', ...on.map(b => SBODY[b].n), 'Total'], topSt.map(([s, x]) => [s, ...on.map(b => x[b] || 0), tot(x)]));
+
+  // citations between the bodies, and the most cited documents
+  const flow = {}, cbn = {};
+  sel.forEach(d => (d.ct || []).forEach(([t]) => { const x = DOCS[t]; if (!x) return; const k = d.b + '|' + (x.kind === 'soft' ? 'soft' : x.b); flow[k] = (flow[k] || 0) + 1; (cbn[t] = cbn[t] || new Set()).add(d.i); }));
+  const fcols = [...BODIES.map(b => [b, SBODY[b].n]), ['soft', 'General comments and guidelines']], frows = on.filter(b => fcols.some(([c]) => flow[b + '|' + c]));
+  if (frows.length) {
+    const fMax = Math.max(1, ...Object.values(flow));
+    h += sblock('flows', 'Citations between the bodies',
+      'Citing pairs (a document and a document it cites, found automatically, see About), by the body of the citing document (rows: its decisions, separate opinions and other documents in the selection) and of the document cited (columns).',
+      `<div class="mx"><table><thead><tr><th scope="col" class="note">cites →</th>${fcols.map(([, n]) => `<th scope="col">${esc(n)}</th>`).join('')}</tr></thead><tbody>${frows.map(b => `<tr><th scope="row" class="rowh">${SBODY[b].n}</th>${fcols.map(([c]) => { const n = flow[b + '|' + c] || 0; return n ? `<td><span class="cellv" style="${shade(n, fMax, 'var(--accent)')}">${n}</span></td>` : '<td class="z">·</td>'; }).join('')}</tr>`).join('')}</tbody></table></div>`,
+      ['Citing body', ...fcols.map(([, n]) => n)], frows.map(b => [SBODY[b].n, ...fcols.map(([c]) => flow[b + '|' + c] || 0)]));
+  }
+  const topC = f => Object.entries(cbn).map(([t, s]) => [DOCS[+t], s.size]).filter(([x]) => f(x)).sort((a, b) => b[1] - a[1] || a[0].i - b[0].i);
+  const citedList = (id, title, list) => { const mx = list.length ? list[0][1] : 1; return sblock(id, title, 'Number of documents in the selection that cite them, found automatically (see About).',
+    `<div class="hbars wide">${list.map(([d, n]) => `<div class="hb"><span><a href="#doc-${esc(d.id)}" data-open="${d.i}">${esc(d.name.length > 60 ? d.name.slice(0, 58) + '…' : d.name)}</a> <span class="note">${d.y || ''}</span></span><span class="track"><i style="width:${100 * n / mx}%;background:${SBODY[d.b].c}"></i></span><span class="v">${n}</span></div>`).join('')}</div>`,
+    ['Document', 'Number', 'Body', 'Year', 'Cited by'], list.map(([d, n]) => [d.name, d.num, SBODY[d.b].n, d.y || '', n])); };
+  const tc1 = topC(x => x.kind !== 'soft').slice(0, 15), ts1 = topC(x => x.kind === 'soft').slice(0, 10);
+  if (tc1.length) h += citedList('cited', 'Most cited decisions', tc1);
+  if (ts1.length) h += citedList('cited-soft', 'Most cited general comments and guidelines', ts1);
+
+  // separate opinions by judge
+  const jc = {};
+  sel.filter(d => d.kind === 'opinion' && d.aus).forEach(d => {
+    const i = d.aus.indexOf(' · '), k = i < 0 ? d.aus : d.aus.slice(0, i), names = i < 0 ? '' : d.aus.slice(i + 3);
+    const kind = /dissent/i.test(k) ? 'dis' : /declaration/i.test(k) ? 'dec' : 'sep';
+    names.split(/,\s*|\s+and\s+/).filter(Boolean).forEach(n => { const x = jc[n] = jc[n] || {dis: 0, sep: 0, dec: 0}; x[kind]++; });
+  });
+  const jt = x => x.dis + x.sep + x.dec, J = Object.keys(jc).sort((a, b) => jt(jc[b]) - jt(jc[a]) || a.localeCompare(b)).slice(0, 14), jMax = Math.max(1, ...J.map(n => jt(jc[n])));
+  const JK = [['dis', 'dissenting (also partly or jointly)', 'var(--viol)'], ['sep', 'separate (also joint)', 'var(--noviol)'], ['dec', 'declaration', 'color-mix(in srgb, var(--ink-3) 40%, var(--paper-2))']];
+  if (J.length) h += sblock('judges', 'Separate opinions by judge',
+    `Opinions appended to the Court's decisions, by judge and kind; a joint opinion counts for each judge who signed it. Click a judge to read the opinions.`,
+    `<div class="legend">${JK.map(([, l, c]) => `<span><i class="sw" style="background:${c}"></i>${l}</span>`).join('')}</div><div class="hbars">${J.map(n => `<div class="hb"><span><span class="sq" role="button" tabindex="0" data-sq="judge:${esc(qv(n))}" data-sk="op">${esc(n)}</span></span><span class="track">${JK.map(([k, l, c]) => jc[n][k] ? `<i style="width:${100 * jc[n][k] / jMax}%;background:${c}" title="${l}: ${jc[n][k]}"></i>` : '').join('')}</span><span class="v">${jt(jc[n])}</span></div>`).join('')}</div>`,
+    ['Judge', 'Dissenting', 'Separate', 'Declaration', 'Total'], J.map(n => [n, jc[n].dis, jc[n].sep, jc[n].dec, jt(jc[n])]));
+
+  box.innerHTML = h;
 }
 
 /* ---------- about ---------- */
@@ -1031,7 +1255,7 @@ function about() {
   <p><b>Commission.</b> Its library does not record which articles were found violated, and the Commission often decides an article only in its reasoning ("It follows that Article 4 has been violated"), which rules cannot read reliably. For its decisions on the merits, the findings are therefore read from the decision by a language model (Claude Sonnet), which must give for each finding the paragraph and the exact words it rests on; the words are checked automatically against the text, and each finding links to its paragraph. On 68 (decision, article) pairs checked against the text, chosen among the hardest cases, the reader's status was right in all 68, against 37 for the rules. The check set was itself prepared with a model and verbatim quotations, so this figure is an upper bound, not a guarantee. The reader reads the African Charter only: findings on the Maputo Protocol come from the operative part, by the rules used for the Court.</p>
   <p><b>Alleged articles</b> are those the complainant or applicant claims were violated, plus those the body ruled on. Treat all findings as a research aid and confirm them in the decision.</p>
   <h2>The Committee on the Rights of the Child (ACERWC)</h2>
-  <p>The decisions of the African Committee of Experts on the Rights and Welfare of the Child on communications (decisions on admissibility, on the merits and reports of amicable settlements) and its general comments come from its website, <a href="https://www.acerwc.africa" target="_blank" rel="noopener">acerwc.africa</a>. Each document is shown in English when the Committee publishes an English text, else in French; Arabic versions and mission reports are left out. Eight scanned decisions were read by OCR. The joint general comment on ending child marriage is listed once, with the Commission's general comments. The respondent State, the session and the year are read from the title and the closing formula of each decision. The Committee's findings of violation concern the African Charter on the Rights and Welfare of the Child (ACRWC); the statistics compare only the Commission and the Court.</p>
+  <p>The decisions of the African Committee of Experts on the Rights and Welfare of the Child on communications (decisions on admissibility, on the merits and reports of amicable settlements) and its general comments come from its website, <a href="https://www.acerwc.africa" target="_blank" rel="noopener">acerwc.africa</a>. Each document is shown in English when the Committee publishes an English text, else in French; Arabic versions and mission reports are left out. Eight scanned decisions were read by OCR. The joint general comment on ending child marriage is listed once, with the Commission's general comments. The respondent State, the session and the year are read from the title and the closing formula of each decision. The Committee's findings of violation concern the African Charter on the Rights and Welfare of the Child (ACRWC), and the statistics show them under that Charter.</p>
   <h2>Resolutions of the Commission</h2>
   <p>The Commission's resolutions (${DOCS.filter(d => d.kind === 'res').length} in all, from the first ones adopted in 1989 to the latest) come from its website, where each has its own page, since the library on Uwazi holds only the recent ones. A resolution is a soft-law document adopted under Article 45 of the Charter, and it weighs less than the Commission's decisions, general comments and guidelines. For this reason the resolutions are divided by type, read from the title: thematic resolutions (for instance on the right to recourse and fair trial), resolutions adopting an instrument (such as the Robben Island Guidelines), country resolutions on the situation in one State, and institutional resolutions on the Commission's own mechanisms (the mandates of its special rapporteurs or the deadlines of its studies), which are shown only when “including institutional ones” is ticked. The paragraphs are those of the web page, divided into the preamble and the operative part, and a decision that cites a resolution, by its number or by its title, is linked to it. The website does not publish every resolution (some numbers, among them Resolution 4 on the right to recourse and fair trial of 1992, are missing), and it gives a few numbers to two different resolutions, which are kept apart here.</p>
   <h2>Concluding observations</h2>
@@ -1443,7 +1667,8 @@ $('#tries').innerHTML = TRIES.map(t => `<button class="chip" type="button">${esc
 $('#tries').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $('#q').value = b.textContent; S.sort = 'rel'; S.userSort = false; run(); });
 let deb; $('#rail').addEventListener('change', () => { clearTimeout(deb); deb = setTimeout(() => run(), 120); });
 $('#rail').addEventListener('input', e => { if (e.target.type === 'number') { clearTimeout(deb); deb = setTimeout(() => run(), 400); } });
-$('#freset').addEventListener('click', () => { $$('#rail input[type="checkbox"]').forEach(x => x.checked = true); $('#f-mt').checked = false; $('#f-resinst').checked = false; $('#f-in-all').checked = true; $('input[name="f-fm"][value="any"]').checked = true; $('#f-art').value = ''; $('#f-state').value = ''; $('#f-theme').value = ''; $('#f-y1').value = ''; $('#f-y2').value = ''; run(); });
+function resetRail() { $$('#rail input[type="checkbox"]').forEach(x => x.checked = true); $('#f-mt').checked = false; $('#f-resinst').checked = false; $('#f-in-all').checked = true; $('input[name="f-fm"][value="any"]').checked = true; $('#f-art').value = ''; $('#f-state').value = ''; $('#f-theme').value = ''; $('#f-y1').value = ''; $('#f-y2').value = ''; }
+$('#freset').addEventListener('click', () => { resetRail(); run(); });
 $('#ftoggle').addEventListener('click', () => { const r = $('#rail'); r.classList.toggle('closed'); $('#ftoggle').setAttribute('aria-expanded', !r.classList.contains('closed')); });
 $('#citebtn').addEventListener('click', () => { location.hash = 'about'; setTimeout(() => { const h = [...document.querySelectorAll('#v-about h2')].find(x => x.textContent === 'How to cite'); if (h) h.scrollIntoView(); }, 30); });
 const THEMES = ['system', 'light', 'dark'];
