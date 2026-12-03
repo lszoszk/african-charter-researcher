@@ -102,6 +102,12 @@ nav.views a[aria-current="page"] { color: var(--accent); border-bottom-color: va
 .rail { border-right: 1px solid var(--rule); padding: 18px 20px 40px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 22px; align-content: start; }
 .rail fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
 .rail legend { padding: 0 0 6px; width: 100%; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+.rail .more > summary { cursor: pointer; list-style: none; padding: 0 0 6px; border-bottom: 1px solid var(--rule); }
+.rail .more > summary::-webkit-details-marker { display: none; }
+.rail .more > summary::before { content: "▸ "; color: var(--accent); }
+.rail .more[open] > summary::before { content: "▾ "; }
+.rail .more > summary .n { color: var(--accent); }
+.rail .more-in { display: grid; gap: 22px; margin-top: 14px; }
 .opt { display: flex; gap: 8px; align-items: baseline; font-size: 15.5px; line-height: 1.3; cursor: pointer; }
 .opt.sub { padding-left: 22px; font-size: 14px; color: var(--ink-3); }
 .opt input { accent-color: var(--accent); flex: none; transform: translateY(1px); }
@@ -224,6 +230,10 @@ mark { background: var(--mark); color: inherit; box-shadow: inset 0 -1px 0 var(-
 .sbh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
 .sbh h2 { margin: 0; }
 .sbtools { display: flex; gap: 14px; }
+.sbcsv { margin: 0 0 8px; }
+.stabs { display: flex; flex-wrap: wrap; gap: 4px 22px; border-bottom: 1px solid var(--rule); }
+.stabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 0; margin-bottom: -1px; font: 400 17px var(--f-display); color: var(--ink-2); cursor: pointer; }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .sbn { margin: 0; max-width: 84ch; }
 .sbtab { overflow-x: auto; }
 .stbl { border-collapse: collapse; font: 400 13px var(--f-mono); font-variant-numeric: tabular-nums; }
@@ -435,9 +445,6 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
       <label class="opt"><input type="checkbox" id="f-res" checked> Resolutions of the Commission <span class="n" data-n="res"></span></label>
       <label class="opt sub"><input type="checkbox" id="f-resinst"> including institutional ones (mandates, deadlines) <span class="n" data-n="resinst"></span></label>
     </fieldset>
-    <fieldset><legend class="label">Search in</legend>
-      <div class="seg" role="radiogroup" aria-label="Search in"><label><input type="radio" name="f-in" id="f-in-all" value="all" checked>Whole text</label><label><input type="radio" name="f-in" id="f-in-op" value="op">Operative part</label></div>
-    </fieldset>
     <fieldset><legend class="label">Finding</legend>
       <select id="f-art" aria-label="Article"><option value="">Any article</option></select>
       <div class="seg" role="radiogroup" aria-label="Finding"><label><input type="radio" name="f-fm" value="any" checked>Any</label><label><input type="radio" name="f-fm" value="v">Violation</label><label><input type="radio" name="f-fm" value="n">No viol.</label><label><input type="radio" name="f-fm" value="a">Alleged</label></div>
@@ -451,6 +458,10 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
     <fieldset><legend class="label">Year</legend>
       <div class="yr"><input type="number" id="f-y1" aria-label="From year" inputmode="numeric"><span class="note">to</span><input type="number" id="f-y2" aria-label="To year" inputmode="numeric"></div>
     </fieldset>
+    <details class="more" id="fmore"><summary class="label">More filters <span class="n" id="fmore-n"></span></summary><div class="more-in">
+    <fieldset><legend class="label">Search in</legend>
+      <div class="seg" role="radiogroup" aria-label="Search in"><label><input type="radio" name="f-in" id="f-in-all" value="all" checked>Whole text</label><label><input type="radio" name="f-in" id="f-in-op" value="op">Operative part</label></div>
+    </fieldset>
     <fieldset id="f-types"><legend class="label">Type of decision</legend></fieldset>
     <fieldset><legend class="label">Language</legend>
       <label class="opt"><input type="checkbox" id="f-en" checked> English <span class="n" data-n="en"></span></label>
@@ -460,6 +471,7 @@ body.dr-resizing { user-select: none; cursor: col-resize; }
       <label class="opt"><input type="checkbox" id="f-mt"> English translations of French-only documents <span class="n" data-n="mt"></span></label>
       <span class="mtbadge">Machine translation · unofficial</span>
     </fieldset>
+    </div></details>
     <button class="linkbtn reset" id="freset" type="button">Reset filters</button>
   </aside>
 
@@ -556,7 +568,7 @@ const BY_ID = Object.fromEntries(DOCS.map(d => [d.id, d]));
 
 /* ---------- state ---------- */
 const S = {sort: 'new', group: 'case', page: 1, q: '', res: null, lastHit: null};
-const TRIES = ['"free legal assistance" violation:7', '"mandatory death sentence"', 'indigen* "ancestral land"', '"freedom of expression" body:commission', 'expulsion state:Angola'];
+const TRIES = ['"free legal assistance" violation:7', '"mandatory death sentence"', 'indigen* "ancestral land"'];
 
 /* ---------- loading paragraphs ---------- */
 function loadShards() {
@@ -700,6 +712,7 @@ function run(resetPage = true) {
   S.q = $('#q').value.trim();
   if (resetPage) S.page = 1;
   const P = parse(S.q), R = railState();
+  const hid = [R.opOnly, !R.allTypes, !R.en || !R.fr, R.mt].filter(Boolean).length; $('#fmore-n').textContent = hid ? `· ${hid} in use` : '';
   const docs = DOCS.filter(d => docPass(d, R, P));
   const text = P.clauses.length > 0 || P.nots.length > 0;
   let res;
@@ -1007,7 +1020,7 @@ function drawerAction(a) {
 /* ---------- statistics ---------- */
 // Filters of the Statistics view (body, years, State). Every count opens the decisions behind it in Search, with the
 // rail set to the same filters, so the number of results equals the number in the chart.
-const ST = {court: true, comm: true, acerwc: true, y1: null, y2: null, state: ''};
+const ST = {court: true, comm: true, acerwc: true, y1: null, y2: null, state: '', tab: 'caseload'};
 const SBODY = {Court: {k: 'court', c: 'var(--accent)', n: 'African Court'}, Commission: {k: 'comm', c: 'var(--ochre)', n: 'African Commission'}, Committee: {k: 'acerwc', c: 'var(--acerwc)', n: 'ACERWC'}};
 const BODIES = ['Court', 'Commission', 'Committee'];
 const bodiesOn = () => BODIES.filter(b => ST[SBODY[b].k]);
@@ -1024,13 +1037,16 @@ const legendB = () => `<div class="legend">${bodiesOn().map(b => `<span><i class
 const segs = (x, max) => bodiesOn().map(b => x[b] ? `<i style="width:${100 * x[b] / max}%;background:${SBODY[b].c}" title="${SBODY[b].n}: ${x[b]}"></i>` : '').join('');
 const shade = (v, max, color) => { const p = Math.round(12 + 88 * v / max); return `background:color-mix(in srgb, ${color} ${p}%, var(--paper-2));color:${p > 55 ? 'var(--paper)' : 'var(--ink)'}`; };
 const per = y => Math.floor(y / 5) * 5;   // five-year periods: 1985-89, 1990-94, ...
-const SB = {};   // the table behind each chart, for its Table and CSV buttons
+const SB = {};   // the table behind each chart, for its Table button (with the CSV inside)
+const STABS = [['caseload', 'Caseload'], ['substance', 'Substance'], ['citations', 'Citations and opinions']];
+const STAB_OF = {years: 'caseload', outcomes: 'caseload', time: 'caseload', states: 'caseload', matrix: 'substance', alleged: 'substance', themes: 'substance', flows: 'citations', cited: 'citations', 'cited-soft': 'citations', judges: 'citations'};
 
 function sblock(id, title, note, body, head, rows) {
   SB[id] = {head, rows};
-  return `<section class="sblock"><div class="sbh"><h2 class="label">${title}</h2><span class="sbtools"><button type="button" class="linkbtn" data-sbtab="${id}" aria-expanded="false">Table</button><button type="button" class="linkbtn" data-sbcsv="${id}">CSV</button></span></div>${note ? `<p class="note sbn">${note}</p>` : ''}${body}<div class="sbtab" id="sbt-${id}" hidden></div></section>`;
+  if (STAB_OF[id] !== ST.tab) return '';
+  return `<section class="sblock"><div class="sbh"><h2 class="label">${title}</h2><span class="sbtools"><button type="button" class="linkbtn" data-sbtab="${id}" aria-expanded="false">Table</button></span></div>${note ? `<p class="note sbn">${note}</p>` : ''}${body}<div class="sbtab" id="sbt-${id}" hidden></div></section>`;
 }
-const sbTable = id => `<table class="stbl"><thead><tr>${SB[id].head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${SB[id].rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+const sbTable = id => `<p class="sbcsv"><button type="button" class="linkbtn" data-sbcsv="${id}">Download CSV</button></p><table class="stbl"><thead><tr>${SB[id].head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${SB[id].rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
 function sbCsv(id) {
   const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const filt = [bodiesOn().map(b => SBODY[b].n).join(' + '), ST.y1 || ST.y2 ? `${ST.y1 || '…'}-${ST.y2 || '…'}` : '', ST.state].filter(Boolean).join(', ');
@@ -1045,7 +1061,7 @@ function statsToSearch(o) {   // o: data-sq (query), data-sk (kinds), data-sty (
   ['dec', 'op', 'soft', 'co', 'res'].forEach(k => { $('#f-' + k).checked = kinds.includes(k); });
   $('#f-court').checked = ST.court; $('#f-comm').checked = ST.comm; $('#f-acerwc').checked = ST.acerwc;
   $('#f-y1').value = ST.y1 || ''; $('#f-y2').value = ST.y2 || ''; $('#f-state').value = ST.state;
-  if (o.sty) { const ts = o.sty.split(';'); $$('#f-types input').forEach(x => { x.checked = ts.includes(x.value); }); }
+  if (o.sty) { const ts = o.sty.split(';'); $$('#f-types input').forEach(x => { x.checked = ts.includes(x.value); }); $('#fmore').open = true; }
   if (o.sfm) $(`input[name="f-fm"][value="${o.sfm}"]`).checked = true;
   if (o.sth) $('#f-theme').value = o.sth;
   $('#q').value = o.sq || ''; S.sort = 'new';
@@ -1057,7 +1073,7 @@ function stats() {
   const states = [...new Set(DOCS.filter(d => !d.mt && d.kind === 'decision').flatMap(d => d.st))].sort((a, b) => a.localeCompare(b));
   const ys = DOCS.map(d => d.y).filter(Boolean);
   v.innerHTML = `<div class="stats">
-    <div><div class="eyebrow">Statistics</div><h1 class="rh">What the corpus holds</h1><p class="rsub">Counts of documents in this search engine as built on ${esc(INFO.built)}. Duplicated files are counted once. Each number opens the decisions behind it in Search, and each chart has a table and a CSV file.</p></div>
+    <div><div class="eyebrow">Statistics</div><h1 class="rh">What the corpus holds</h1><p class="rsub">Counts of documents in this search engine as built on ${esc(INFO.built)}. Duplicated files are counted once. Each number opens the decisions behind it in Search, and each chart has a table, which can be downloaded as a CSV file.</p></div>
     <div class="sfil" role="group" aria-label="Filters for all charts">
       ${BODIES.map(b => `<label class="opt"><input type="checkbox" data-sf="${SBODY[b].k}" checked><i class="sw" style="background:${SBODY[b].c}"></i>${SBODY[b].n}</label>`).join('')}
       <span class="opt">Years <input type="number" data-sf="y1" inputmode="numeric" placeholder="${Math.min(...ys)}" aria-label="From year"> to <input type="number" data-sf="y2" inputmode="numeric" placeholder="${Math.max(...ys)}" aria-label="To year"></span>
@@ -1075,6 +1091,7 @@ function stats() {
       v.querySelectorAll('[data-sf]').forEach(f => { if (f.type === 'checkbox') f.checked = true; else f.value = ''; }); drawStats(); return;
     }
     const sq = e.target.closest('[data-sq]'); if (sq) { statsToSearch(sq.dataset); return; }
+    const stb = e.target.closest('[data-stab]'); if (stb) { ST.tab = stb.dataset.stab; drawStats(); v.querySelector(`[data-stab="${ST.tab}"]`).focus(); return; }
     const tb = e.target.closest('[data-sbtab]');
     if (tb) { const box = $('#sbt-' + tb.dataset.sbtab); if (!box.innerHTML) box.innerHTML = sbTable(tb.dataset.sbtab); box.hidden = !box.hidden; tb.setAttribute('aria-expanded', String(!box.hidden)); tb.textContent = box.hidden ? 'Table' : 'Hide table'; return; }
     const cs = e.target.closest('[data-sbcsv]'); if (cs) sbCsv(cs.dataset.sbcsv);
@@ -1093,6 +1110,7 @@ function drawStats() {
     <div class="tile"><span class="label">Paragraphs</span><b>${sel.reduce((n, d) => n + d.c, 0).toLocaleString('en')}</b></div>
     ${INFO.pending ? `<div class="tile"><span class="label">Scans awaiting OCR</span><b>${INFO.pending}</b></div>` : ''}</div>`;
   if (!dec.length) { box.innerHTML = h + '<p class="note">No decisions match these filters.</p>'; return; }
+  h += `<div class="stabs" role="tablist" aria-label="Groups of charts">${STABS.map(([k, l]) => `<button type="button" role="tab" data-stab="${k}" aria-selected="${ST.tab === k}">${l}</button>`).join('')}</div>`;
 
   // decisions by year
   const yrs = {}; let y0 = 9999, y1 = 0;
