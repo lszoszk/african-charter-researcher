@@ -1068,16 +1068,45 @@ function statsToSearch(o) {   // o: data-sq (query), data-sk (kinds), data-sty (
   location.hash = 'search'; run();
 }
 
+// The filters and the tab of the Statistics view live in the address while the view is open
+// (?body=court&years=2015-2020&state=Tanzania&tab=substance#statistics), only where they differ from the defaults.
+const SURL = {court: 'court', comm: 'commission', acerwc: 'acerwc'};
+function statsFromUrl(states) {
+  try {
+    const sp = new URLSearchParams(location.search);
+    if (sp.has('body')) { const bs = sp.get('body').split(','); Object.entries(SURL).forEach(([k, n]) => { ST[k] = bs.includes(n); }); }
+    const y = /^(\d{4})?(-)?(\d{4})?$/.exec(sp.get('years') || '');
+    if (y && (y[1] || y[3])) { ST.y1 = y[1] ? +y[1] : null; ST.y2 = y[3] ? +y[3] : y[2] ? null : ST.y1; }
+    if (states.includes(sp.get('state'))) ST.state = sp.get('state');
+    if (STABS.some(([k]) => k === sp.get('tab'))) ST.tab = sp.get('tab');
+  } catch (_) { /* no query string */ }
+}
+function statsUrl() {
+  try {
+    const u = new URL(location.href), sp = u.searchParams;
+    ['body', 'years', 'state', 'tab'].forEach(k => sp.delete(k));
+    if (location.hash === '#statistics') {
+      const on = Object.keys(SURL).filter(k => ST[k]);
+      if (on.length < 3) sp.set('body', on.map(k => SURL[k]).join(','));
+      if (ST.y1 || ST.y2) sp.set('years', ST.y1 && ST.y1 === ST.y2 ? String(ST.y1) : `${ST.y1 || ''}-${ST.y2 || ''}`);
+      if (ST.state) sp.set('state', ST.state);
+      if (ST.tab !== 'caseload') sp.set('tab', ST.tab);
+    }
+    if (u.href !== location.href) history.replaceState(history.state, '', u);
+  } catch (_) { /* address not updatable */ }
+}
+
 function stats() {
   const v = $('#v-statistics'); if (v.dataset.done) return;
   const states = [...new Set(DOCS.filter(d => !d.mt && d.kind === 'decision').flatMap(d => d.st))].sort((a, b) => a.localeCompare(b));
   const ys = DOCS.map(d => d.y).filter(Boolean);
+  statsFromUrl(states);
   v.innerHTML = `<div class="stats">
     <div><div class="eyebrow">Statistics</div><h1 class="rh">What the corpus holds</h1><p class="rsub">Counts of documents in this search engine as built on ${esc(INFO.built)}. Duplicated files are counted once. Each number opens the decisions behind it in Search, and each chart has a table, which can be downloaded as a CSV file.</p></div>
     <div class="sfil" role="group" aria-label="Filters for all charts">
-      ${BODIES.map(b => `<label class="opt"><input type="checkbox" data-sf="${SBODY[b].k}" checked><i class="sw" style="background:${SBODY[b].c}"></i>${SBODY[b].n}</label>`).join('')}
-      <span class="opt">Years <input type="number" data-sf="y1" inputmode="numeric" placeholder="${Math.min(...ys)}" aria-label="From year"> to <input type="number" data-sf="y2" inputmode="numeric" placeholder="${Math.max(...ys)}" aria-label="To year"></span>
-      <select data-sf="state" aria-label="Respondent State"><option value="">All respondent States</option>${states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select>
+      ${BODIES.map(b => `<label class="opt"><input type="checkbox" data-sf="${SBODY[b].k}"${ST[SBODY[b].k] ? ' checked' : ''}><i class="sw" style="background:${SBODY[b].c}"></i>${SBODY[b].n}</label>`).join('')}
+      <span class="opt">Years <input type="number" data-sf="y1" inputmode="numeric" placeholder="${Math.min(...ys)}" value="${ST.y1 || ''}" aria-label="From year"> to <input type="number" data-sf="y2" inputmode="numeric" placeholder="${Math.max(...ys)}" value="${ST.y2 || ''}" aria-label="To year"></span>
+      <select data-sf="state" aria-label="Respondent State"><option value="">All respondent States</option>${states.map(s => `<option value="${esc(s)}"${s === ST.state ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <button type="button" class="linkbtn" data-sfreset>Reset</button>
     </div>
     <div id="st-body" class="stats"></div></div>`;
@@ -1254,6 +1283,7 @@ function drawStats() {
     ['Judge', 'Dissenting', 'Separate', 'Declaration', 'Total'], J.map(n => [n, jc[n].dis, jc[n].sep, jc[n].dec, jt(jc[n])]));
 
   box.innerHTML = h;
+  statsUrl();
 }
 
 /* ---------- about ---------- */
@@ -1573,6 +1603,7 @@ function showView(name) {
   $('.frame').style.gridTemplateColumns = name === 'search' ? '' : 'minmax(0, 1fr)';
   if (name === 'statistics') stats();
   if (name === 'about') about();
+  statsUrl();   // the filters of Statistics stay in the address only while it is open
 }
 function route() {
   const h = location.hash.slice(1);
