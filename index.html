@@ -432,6 +432,25 @@ nav.views .wsn { display: inline-block; min-width: 1.5em; margin-left: 5px; padd
 .wsi textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wss { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--rule-soft); }
 .wss > div:first-child { min-width: 0; flex: 1 1 320px; overflow-wrap: anywhere; }
+
+/* Influence, as in HUDOC Researcher: Cited by and Cites, two bars that compare the two numbers of one document */
+.infl { margin-left: auto; display: flex; align-items: center; gap: 12px; position: relative; }
+.infl > .label { display: inline-flex; align-items: center; gap: 5px; }
+.idot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--ink-3); font: italic 600 10px/1 var(--f-body); cursor: pointer; padding: 0; }
+.idot:hover, .idot[aria-expanded="true"] { border-color: var(--accent-edge); color: var(--accent); }
+.ib { display: grid; gap: 3px; width: 86px; background: none; border: 0; padding: 0; text-align: left; color: var(--ink-2); font: 400 11px var(--f-mono); letter-spacing: .04em; text-transform: uppercase; }
+button.ib { cursor: pointer; }
+.ib-h { display: flex; justify-content: space-between; gap: 6px; }
+.ib-h b { font-weight: 600; color: var(--ink); }
+button.ib:hover .ib-h b, button.ib:focus-visible .ib-h b { color: var(--accent); }
+.ib-t { height: 3px; background: var(--rule-soft); }
+.ib-t i { display: block; height: 100%; background: var(--ink-3); }
+.ib-t i.acc { background: var(--accent); }
+.ihelp { position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); width: min(360px, 84vw); padding: 10px 12px; background: var(--card); border: 1px solid var(--rule);
+  box-shadow: 0 8px 24px rgba(20, 30, 26, .18); font-size: 14px; line-height: 1.5; color: var(--ink-2); cursor: auto; }
+.ihelp p { margin: 0 0 6px; } .ihelp p:last-child { margin: 0; }
+.dr-infl { margin: 10px 0 4px; } .dr-infl .infl { margin-left: 0; } .dr-infl .ihelp { left: 0; right: auto; }
+@media (max-width: 880px) { .infl { margin-left: 0; flex-basis: 100%; flex-wrap: wrap; } .ihelp { position: static; width: auto; flex-basis: 100%; } }
 </style>
 <style>:root { padding-top: env(safe-area-inset-top, 0px); } img { max-width: 100%; }</style>
 </head>
@@ -611,8 +630,8 @@ const OPS_OF = {}; DOCS.forEach(d => { if (d.dec) (OPS_OF[d.dec] = OPS_OF[d.dec]
 const BY_ID = Object.fromEntries(DOCS.map(d => [d.id, d]));
 
 /* ---------- state ---------- */
-const S = {sort: 'new', group: 'case', page: 1, q: '', res: null, lastHit: null};
-const TRIES = ['"free legal assistance" violation:7', '"mandatory death sentence"', 'indigen* "ancestral land"'];
+const S = {sort: 'new', group: 'para', page: 1, q: '', res: null, lastHit: null};
+const TRIES = ['"free legal assistance" violation:7', '"right to education"', 'indigen* "ancestral land"'];
 
 /* ---------- loading paragraphs ---------- */
 function loadShards() {
@@ -859,12 +878,29 @@ function themesHTML(d, links) {  // links: paragraph links to the passage each t
 // a paragraph without a number: its page, or for a resolution (page 0, a web page) its part: preamble or operative
 const pgl = (row, sp = '&nbsp;') => row[2] === 0 ? (HEADS[row[3]] === 'Operative part' ? 'op.' : 'pre.') : 'p.' + sp + row[2];
 const numLabel = row => row[1] != null ? `<span class="pmark" aria-hidden="true">¶</span><span class="pnum">${row[1]}</span>` : `<span class="pnum small">${pgl(row)}</span>`;
+// Influence, as in HUDOC Researcher: how many documents of this database cite this one (Cited by, the number behind Most
+// cited) and how many it cites. The two bars compare the two numbers of the document; a dash where the tool does not look
+// for such citations (concluding observations; citations of a separate opinion go to its decision; resolutions cite nothing here).
+function inflHTML(d) {
+  const by = d.kind === 'co' || d.kind === 'opinion' ? null : d.ncb || 0, to = d.kind === 'co' || d.kind === 'res' ? null : (d.ct || []).length;
+  const max = Math.max(by || 0, to || 0, 1), byDoc = d.mt && BY_ID[d.orig] ? BY_ID[d.orig] : d;  // a translation is cited as its original
+  const bar = (lab, n, acc, dir, o) => {
+    const inner = `<span class="ib-h"><span>${lab}</span><b>${n == null ? '—' : n}</b></span><span class="ib-t"><i${acc ? ' class="acc"' : ''} style="width:${n ? Math.max(6, Math.round(n / max * 100)) : 0}%"></i></span>`;
+    return n ? `<button class="ib" data-open="${o.i}" data-cites="${dir}" type="button" title="Show the ${n} in the decision">${inner}</button>`
+      : `<span class="ib"${n == null ? ' title="Not looked for in documents of this kind"' : ''}>${inner}</span>`;
+  };
+  return `<div class="infl"><span class="label">Influence <button class="idot" data-ihelp type="button" aria-label="What Influence shows" aria-expanded="false">i</button></span>${bar('Cited by', by, true, 'by', byDoc)}${bar('Cites', to, false, 'to', d)}</div>`;
+}
+const IHELP = `<p><b>Cited by</b>: the decisions, separate opinions and general comments in this database that refer to this document. Most cited sorts by this number.</p>
+  <p><b>Cites</b>: the decisions, general comments, guidelines and resolutions that it refers to.</p>
+  <p>Both count documents, not mentions, so a decision that refers to it in ten paragraphs counts once. The bars compare the two numbers of this document. A dash means that the tool does not look for these citations in documents of this kind.</p>
+  <p class="note">The citations are found automatically, so the counts are a lower bound. <a href="#about" data-about="Citations between decisions">How citations are found</a></p>`;
 function hitHTML(h, k, P) {
   const row = PARAS[h.i], d = h.d, head = HEADS[row[3]];
   return `<article class="hit" data-di="${d.i}" data-at="${h.i}"><div class="lcol"><span class="no">№ ${String(k).padStart(2, '0')}</span>${numLabel(row)}</div>
     <div><div class="head"><a class="ctitle" href="#doc-${esc(d.id)}" data-drawer="${d.i}" data-at="${h.i}">${esc(d.name)}</a><span class="meta">${esc(d.aus || d.t)} · ${esc(d.b)}${d.mt ? ' · <span style="color:var(--ochre)">machine translation</span>' : ''}</span><span class="date">${dshort(d)}</span></div>
     <p class="ptext">${head ? `<span class="hd">${esc(head)}</span>` : ''}<span data-full="${h.i}">${hl(row[4], P, 720)}</span></p>
-    <div class="acts">${row[4].length > 720 ? `<button class="ab" data-expand="${h.i}" type="button">Full paragraph</button>` : ''}<button class="ab" data-open="${d.i}" data-at="${h.i}" type="button">Open decision</button><a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a>${cwcBtn(d, h.i)}<button class="ab" data-cite="${d.i}" data-row="${h.i}" type="button">Copy citation</button>${svBtn(d, h.i)}</div></div></article>`;
+    <div class="acts">${row[4].length > 720 ? `<button class="ab" data-expand="${h.i}" type="button">Full paragraph</button>` : ''}<button class="ab" data-open="${d.i}" data-at="${h.i}" type="button">Open decision</button><a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a>${cwcBtn(d, h.i)}<button class="ab" data-cite="${d.i}" data-row="${h.i}" type="button">Copy citation</button>${svBtn(d, h.i)}${inflHTML(d)}</div></div></article>`;
 }
 function caseHTML(g, k, P) {
   const d = g.d, shown = g.hits.slice(0, 3);
@@ -872,9 +908,9 @@ function caseHTML(g, k, P) {
   const parent = d.dec && BY_ID[d.dec] ? `<p class="sub">Opinion on: <a href="#doc-${esc(d.dec)}" data-open="${BY_ID[d.dec].i}">${esc(BY_ID[d.dec].t)}</a></p>` : '';
   return `<article class="case" data-di="${d.i}" data-at="${g.hits[0] ? g.hits[0].i : ''}"><div class="lcol"><span class="no">№ ${String(k).padStart(2, '0')}</span><span class="bodytag">${BODY_TAG[d.b]}</span></div>
     <div><div class="head"><a class="ctitle" href="#doc-${esc(d.id)}" data-drawer="${d.i}" data-at="${g.hits[0] ? g.hits[0].i : ''}">${esc(d.name)}</a><span class="date">${dshort(d)}</span></div>
-    <p class="sub">${[d.aus || d.t, d.num, d.st.join(', ')].filter(Boolean).map(esc).join(' · ')}${d.ia ? ' · interprets ' + esc(d.ia.map(c => c.replace(/^Charter /, 'Charter art. ').replace(/^(\w+) (\d+)$/, '$1 art. $2')).join(', ')) : ''}${d.ncb ? ` · <span class="cby">cited by ${d.ncb}</span>` : ''}${d.mt ? ' · <span class="mtbadge">Machine translation · unofficial</span>' : LANGN[d.lang] ? ' · in ' + LANGN[d.lang] : ''}</p>${parent}
+    <p class="sub">${[d.aus || d.t, d.num, d.st.join(', ')].filter(Boolean).map(esc).join(' · ')}${d.ia ? ' · interprets ' + esc(d.ia.map(c => c.replace(/^Charter /, 'Charter art. ').replace(/^(\w+) (\d+)$/, '$1 art. $2')).join(', ')) : ''}${d.mt ? ' · <span class="mtbadge">Machine translation · unofficial</span>' : LANGN[d.lang] ? ' · in ' + LANGN[d.lang] : ''}</p>${parent}
     ${findHTML(d)}${themesHTML(d)}${minis ? `<div class="minis">${minis}</div>` : ''}
-    <div class="acts">${g.hits.length > 3 ? `<button class="ab" data-open="${d.i}" data-at="${g.hits[0].i}" type="button">All ${g.hits.length} paragraphs</button>` : `<button class="ab" data-open="${d.i}" ${g.hits[0] ? `data-at="${g.hits[0].i}"` : ''} type="button">Open decision</button>`}<a class="ab" href="${esc(d.url)}" target="_blank" rel="noopener">${d.kind === 'res' && !/\.pdf/i.test(d.url) ? 'Web page' : 'PDF'} ↗</a><button class="ab" data-cite="${d.i}" type="button">Copy citation</button></div></div></article>`;
+    <div class="acts">${g.hits.length > 3 ? `<button class="ab" data-open="${d.i}" data-at="${g.hits[0].i}" type="button">All ${g.hits.length} paragraphs</button>` : `<button class="ab" data-open="${d.i}" ${g.hits[0] ? `data-at="${g.hits[0].i}"` : ''} type="button">Open decision</button>`}<a class="ab" href="${esc(d.url)}" target="_blank" rel="noopener">${d.kind === 'res' && !/\.pdf/i.test(d.url) ? 'Web page' : 'PDF'} ↗</a><button class="ab" data-cite="${d.i}" type="button">Copy citation</button>${inflHTML(d)}</div></div></article>`;
 }
 // Rail filters that differ from the default, as removable pills under the results heading
 const optText = sel => (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '').replace(/\s*\(\d[\d,]*\)\s*$/, '');
@@ -987,6 +1023,8 @@ function showDoc(d, at) {
     <div class="plist">${body}</div>`;
   showView('doc');
   $('#backbtn').onclick = () => { if (location.hash && location.hash !== '#search') location.hash = 'search'; else showView('search'); };
+  const toCites = S.toCites; S.toCites = null;
+  if (toCites) { const box = v.querySelector('.citebox'); if (box) { box.querySelectorAll('details').forEach(x => { if (/^Cited by/.test(x.querySelector('summary').textContent) === (toCites === 'by')) x.open = true; }); requestAnimationFrame(() => box.scrollIntoView({block: 'start'})); return; } }
   requestAnimationFrame(() => { const t = at != null && document.getElementById('pr-' + at); if (t) t.scrollIntoView({block: 'center'}); else window.scrollTo(0, 0); });
 }
 
@@ -1077,7 +1115,7 @@ function renderDrawer(center) {
     <h2 class="dr-title">${esc(d.name)}</h2>
     <p class="dr-sub">${facts}${d.mt ? ' · <span class="mtbadge">Machine translation · unofficial</span>' : LANGN[d.lang] ? ' · in ' + LANGN[d.lang] : ''}</p>
     ${findHTML(d)}${alOnly.length ? `<div class="pills">${alOnly.map(c => `<span class="pill a">alleged, not decided · ${esc(c.replace(/^Charter /, 'Art. '))}</span>`).join('')}</div>` : ''}${themesHTML(d)}
-    ${d.ncb || (d.ct || []).length ? `<p class="dr-cit">${d.ncb ? `Cited by ${d.ncb} decision${d.ncb === 1 ? '' : 's'}` : ''}${d.ncb && (d.ct || []).length ? ' · ' : ''}${(d.ct || []).length ? `cites ${d.ct.length}` : ''} <span class="note">(list in the decision)</span></p>` : ''}
+    <div class="dr-infl">${inflHTML(d)}</div>
     <div class="acts dr-links"><button class="ab" data-open="${d.i}" data-at="${at}" type="button">Open decision</button><a class="ab" href="${esc(d.url)}" target="_blank" rel="noopener">${d.kind === 'res' && !/\.pdf/i.test(d.url) ? 'Web page' : 'PDF'} ↗</a><button class="ab" data-cite="${d.i}" type="button">Copy citation</button></div>
     ${ctx}</div>`;
   if (center) requestAnimationFrame(() => {
@@ -1776,7 +1814,7 @@ function saveSearch() {
 function runSaved(s) {
   resetRail();
   $$('#rail input, #rail select').forEach(x => { const k = railKey(x); if (k in s.rail) { if (x.type === 'checkbox' || x.type === 'radio') x.checked = s.rail[k]; else x.value = s.rail[k]; } });
-  $('#q').value = s.q || ''; S.sort = s.sort || 'rel'; S.group = s.group || 'case'; S.userSort = true;
+  $('#q').value = s.q || ''; S.sort = s.sort || 'rel'; S.group = s.group || 'para'; S.userSort = true;
   location.hash = 'search'; run();
 }
 function renderWorkspace() {
@@ -1841,7 +1879,7 @@ async function wsImport(file) {
   });
   o.searches.forEach(s => {
     if (!s || typeof s.id !== 'string' || !s.rail || typeof s.rail !== 'object' || WS.searches.some(y => y.id === s.id)) return;
-    WS.searches.push({id: s.id, q: String(s.q || ''), filters: String(s.filters || ''), rail: s.rail, sort: String(s.sort || 'rel'), group: String(s.group || 'case'), found: String(s.found || ''), at: String(s.at || '')}); b++;
+    WS.searches.push({id: s.id, q: String(s.q || ''), filters: String(s.filters || ''), rail: s.rail, sort: String(s.sort || 'rel'), group: String(s.group || 'para'), found: String(s.found || ''), at: String(s.at || '')}); b++;
   });
   wsStore(); wsSync(); toast(`Imported ${a} paragraph${a === 1 ? '' : 's'} and ${b} search${b === 1 ? '' : 'es'}.`);
 }
@@ -1909,7 +1947,17 @@ document.addEventListener('click', e => {
   const da = e.target.closest('[data-dr]');
   if (da) { drawerAction(da.dataset.dr); return; }
   const card = e.target.closest('#results .hit, #results .case');
-  if (card && !e.target.closest('a, button') && !String(window.getSelection ? window.getSelection() : '').trim()) {
+  const ih = e.target.closest('[data-ihelp]');
+  if (ih) {
+    const open = $('#ihelp'), same = open && open.parentElement === ih.closest('.infl');
+    if (open) { open.remove(); $$('[data-ihelp]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+    if (!same) { const p = document.createElement('div'); p.id = 'ihelp'; p.className = 'ihelp'; p.setAttribute('role', 'note'); p.innerHTML = IHELP; ih.closest('.infl').appendChild(p); ih.setAttribute('aria-expanded', 'true'); }
+    return;
+  }
+  const ab = e.target.closest('[data-about]');
+  if (ab) { e.preventDefault(); location.hash = 'about'; setTimeout(() => { const h = [...document.querySelectorAll('#v-about h2')].find(x => x.textContent === ab.dataset.about); if (h) h.scrollIntoView(); }, 30); return; }
+  if (!e.target.closest('.ihelp') && $('#ihelp')) { $('#ihelp').remove(); $$('[data-ihelp]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+  if (card && !e.target.closest('a, button, .ihelp') && !String(window.getSelection ? window.getSelection() : '').trim()) {
     openDrawer(+card.dataset.di, card.dataset.at !== '' ? +card.dataset.at : null); return;
   }
   const o = e.target.closest('[data-open]');
@@ -1918,7 +1966,7 @@ document.addEventListener('click', e => {
     const d = DOCS[+o.dataset.open];
     let at = o.dataset.at != null ? +o.dataset.at : null;
     if (at == null && o.dataset.pin != null) { for (let i = d.s; i < d.s + d.c; i++) if (PARAS[i] && PARAS[i][1] === +o.dataset.pin) { at = i; break; } }
-    S.lastHit = at != null ? {d: d.i, i: at} : null;
+    S.lastHit = at != null ? {d: d.i, i: at} : null; S.toCites = o.dataset.cites || null;
     if (location.hash === '#doc-' + d.id) showDoc(d, at); else location.hash = 'doc-' + d.id;
     return;
   }
