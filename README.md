@@ -1,6 +1,8 @@
 # African Charter Researcher
 
-**Live:** https://lszoszk.github.io/african-charter-researcher/
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24841548.svg)](https://doi.org/10.5281/zenodo.24841548)
+
+**Live:** https://lszoszk.github.io/african-charter-researcher/ · **Dataset:** https://huggingface.co/datasets/lszoszk/african-charter-researcher
 
 A search engine over the decisions of the African Commission on Human and Peoples' Rights (Banjul) and the judgments, rulings, orders and separate opinions of the African Court on Human and Peoples' Rights (Arusha), the Commission's general comments, principles and guidelines, concluding observations on State reports and resolutions, and the decisions and general comments of the African Committee of Experts on the Rights and Welfare of the Child (ACERWC), at the level of the numbered paragraph. The name comes from the African Charter on Human and Peoples' Rights and the African Charter on the Rights and Welfare of the Child, the main treaties of the three bodies. Until December 2026 the tool was called Banjul Researcher, and its old address redirects here. It is an independent research tool, not affiliated with the African Commission, the African Court or the ACERWC.
 
@@ -47,4 +49,4 @@ The site counts visits with GoatCounter, without cookies or personal data, and n
 
 Software: PolyForm Noncommercial 1.0.0 (`LICENSE`). Curated dataset (paragraphs, metadata, findings, themes, citation links, translations): CC BY-NC-SA 4.0 (`LICENSE-DATA`). The documents are the work of the Commission, the Court and the ACERWC (`NOTICE`). The project is not affiliated with or endorsed by any of these bodies, and it is a research aid that does not constitute legal advice.
 
-Szoszkiewicz, Ł. (2026). *African Charter Researcher* [search engine]. Adam Mickiewicz University, Poznań. https://lszoszk.github.io/african-charter-researcher/
+Szoszkiewicz, Ł. (2026). *African Charter Researcher* [Computer software and dataset]. Zenodo. https://doi.org/10.5281/zenodo.24841548

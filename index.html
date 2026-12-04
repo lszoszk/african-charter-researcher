@@ -2249,7 +2249,7 @@ function resetRail() { $$('#rail input[type="checkbox"]').forEach(x => x.checked
 $('#freset').addEventListener('click', () => { resetRail(); run(); });
 $('#ftoggle').addEventListener('click', () => { const r = $('#rail'); r.classList.toggle('closed'); $('#ftoggle').setAttribute('aria-expanded', !r.classList.contains('closed')); });
 // How to cite: a card above the status bar. The DOI is the Zenodo concept DOI (all versions), set once Zenodo has minted it.
-const DOI = '';
+const DOI = '10.5281/zenodo.24841548';   // Zenodo concept DOI (all versions); v1.2.0 = 10.5281/zenodo.24841549 (4.12.2026)
 const SITE_HF = 'https://huggingface.co/datasets/lszoszk/african-charter-researcher', SITE_GH = 'https://github.com/lszoszk/african-charter-researcher';
 const citeText = () => `Szoszkiewicz, Ł. (2026). African Charter Researcher [Computer software and dataset]. ${DOI ? 'Zenodo. https://doi.org/' + DOI : SITE}`;
 const citeBib = () => `@software{szoszkiewicz_2026_african_charter_researcher,\n  author = {Szoszkiewicz, Łukasz},\n  title = {African Charter Researcher},\n  year = {2026},\n  publisher = {${DOI ? 'Zenodo' : 'Adam Mickiewicz University, Poznań'}},${DOI ? `\n  doi = {${DOI}},` : ''}\n  url = {${DOI ? 'https://doi.org/' + DOI : SITE}}\n}`;
