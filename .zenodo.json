@@ -1,0 +1,51 @@
+{
+  "title": "African Charter Researcher — paragraph-level search over the African Commission, Court and ACERWC",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "description": "A paragraph-level search engine and curated dataset of the African human rights system: the decisions of the African Commission on Human and Peoples' Rights, the judgments, rulings, orders, advisory opinions and separate opinions of the African Court on Human and Peoples' Rights, the Commission's general comments, principles and guidelines, concluding observations and resolutions, and the decisions and general comments of the African Committee of Experts on the Rights and Welfare of the Child (ACERWC), split into their paragraphs, with findings of violation, alleged articles, themes, citation links, a citation check and unofficial English machine translations of documents published only in French or Portuguese. The software is licensed under PolyForm Noncommercial 1.0.0 and the curated dataset (docs.json, p*.json) under CC BY-NC-SA 4.0. The documents are the work of the Commission, the Court and the ACERWC and are not re-licensed. Independent research tool, not affiliated with or endorsed by these bodies.",
+  "creators": [
+    {
+      "name": "Szoszkiewicz, Łukasz",
+      "affiliation": "Adam Mickiewicz University, Poznań",
+      "orcid": "0000-0001-6671-2893"
+    }
+  ],
+  "keywords": [
+    "African Commission on Human and Peoples' Rights",
+    "African Court on Human and Peoples' Rights",
+    "ACERWC",
+    "African Charter on Human and Peoples' Rights",
+    "case law",
+    "human rights",
+    "legal information retrieval",
+    "citation analysis",
+    "research software"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://lszoszk.github.io/african-charter-researcher/",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/lszoszk/african-charter-researcher",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://achpr-library.uwazi.io",
+      "relation": "isDerivedFrom",
+      "scheme": "url",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://ajudata.african-court.org",
+      "relation": "isDerivedFrom",
+      "scheme": "url",
+      "resource_type": "dataset"
+    }
+  ]
+}
