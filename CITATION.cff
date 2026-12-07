@@ -43,4 +43,4 @@ identifiers:
     description: "The corpus as a dataset on Hugging Face (documents, paragraphs, citations, themes)"
 version: "1.2.0"
 doi: "10.5281/zenodo.24841548"
-date-released: "2026-12-04"
+date-released: "2026-12-07"
