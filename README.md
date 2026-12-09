@@ -6,7 +6,7 @@
 
 A search engine over the decisions of the African Commission on Human and Peoples' Rights (Banjul) and the judgments, rulings, orders and separate opinions of the African Court on Human and Peoples' Rights (Arusha), the Commission's general comments, principles and guidelines, concluding observations on State reports and resolutions, and the decisions and general comments of the African Committee of Experts on the Rights and Welfare of the Child (ACERWC), at the level of the numbered paragraph. The name comes from the African Charter on Human and Peoples' Rights and the African Charter on the Rights and Welfare of the Child, the main treaties of the three bodies. Until December 2026 the tool was called Banjul Researcher, and its old address redirects here. It is an independent research tool, not affiliated with the African Commission, the African Court or the ACERWC.
 
-Corpus built on 2026-12-07: 1,759 documents (32 of them general comments and guidelines, 42 concluding observations, 579 resolutions) and 88,984 paragraphs, plus 60 unofficial English machine translations of documents published only in French or Portuguese (decisions and concluding observations of the Commission, a separate opinion of a judge of the Court, documents of the ACERWC).
+Corpus built on 2026-12-09: 1,759 documents (32 of them general comments and guidelines, 42 concluding observations, 579 resolutions) and 88,984 paragraphs, plus 60 unofficial English machine translations of documents published only in French or Portuguese (decisions and concluding observations of the Commission, a separate opinion of a judge of the Court, documents of the ACERWC).
 
 ## What it does
 
