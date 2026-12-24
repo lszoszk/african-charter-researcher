@@ -213,6 +213,8 @@ ol.fnl { list-style: none; margin: 8px 0 0; padding: 6px 0 0; border-top: 1px so
 ol.fnl li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 0 .4em; margin: 2px 0; overflow-wrap: anywhere; }
 ol.fnl .fnn { font: 500 12px var(--f-mono); color: var(--accent); text-align: right; padding-top: 2px; }
 .dr-p ol.fnl { font-size: .86em; }
+ol.fnh { margin-bottom: 10px; } ol.fnh li { grid-template-columns: 3.6em minmax(0, 1fr); }
+.cfn { font: 500 10.5px var(--f-mono); color: var(--ink-3); white-space: nowrap; }
 .sechead { font: italic 400 15px var(--f-body); color: var(--ochre); margin: 18px 0 2px 80px; }
 .opdiv { margin: 22px 0 4px; padding-top: 10px; border-top: 3px double var(--accent-edge); }
 
@@ -596,7 +598,7 @@ button.ib:hover .ib-h b, button.ib:focus-visible .ib-h b { color: var(--accent);
     <tr><td>cites:155/96 &nbsp; cites:"Alex Thomas"</td><td>documents that cite a decision, a general comment, guidelines or a resolution (number or name); sort by Most cited for leading cases</td></tr>
     <tr><td>year:2019 &nbsp; year:2015-2020</td><td>year of the decision</td></tr>
     <tr><td>body:court &nbsp; body:commission &nbsp; body:acerwc</td><td>which body</td></tr>
-  </tbody></table></div><p class="note">Operators combine with free text and with the filters on the left. Accents and capitals are ignored. Findings come from the operative parts of decisions on the merits (see About).</p></div>
+  </tbody></table></div><p class="note">Operators combine with free text and with the filters on the left. Accents and capitals are ignored. The footnotes of a paragraph are searched together with its text. Findings come from the operative parts of decisions on the merits (see About).</p></div>
 </div></section>
 
 <div class="frame">
@@ -720,7 +722,7 @@ button.ib:hover .ib-h b, button.ib:focus-visible .ib-h b { color: var(--accent);
 'use strict';
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const DOCS = DATA.docs, HEADS = DATA.heads, INFO = DATA.info;
-const PARAS = new Array(INFO.paras), FOLD = new Array(INFO.paras);
+const PARAS = new Array(INFO.paras), FOLD = new Array(INFO.paras), FNOTES = [];  // FNOTES: the footnotes of a paragraph, folded, searched with its text
 const ORIG_PARAS = DOCS.reduce((n, d) => n + (d.mt ? 0 : d.c), 0); // INFO.paras also counts the machine translations
 let loaded = 0, allLoaded = false;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -785,7 +787,7 @@ function loadShards() {
   const bar = $('#loadbar i');
   INFO.shards.forEach(sh => {
     fetch(sh.f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(js => {
-      js.rows.forEach((row, k) => { PARAS[js.start + k] = row; FOLD[js.start + k] = fold(row[4]); });
+      js.rows.forEach((row, k) => { PARAS[js.start + k] = row; FOLD[js.start + k] = fold(row[4]); if (row[5]) FNOTES[js.start + k] = notesOf(row).map(([, t]) => fold(t)); });
       loaded++;
       bar.style.width = (100 * loaded / INFO.shards.length) + '%';
       if (loaded === INFO.shards.length) { allLoaded = true; $('#loadbar').hidden = true; }
@@ -918,6 +920,9 @@ function docPass(d, R, P) {
   return true;
 }
 const countMatches = (re, s) => { re.lastIndex = 0; let n = 0; while (re.exec(s) && n < 6) n++; return n; };
+const inNotes = (re, i) => FNOTES[i] ? FNOTES[i].reduce((n, f) => n + countMatches(re, f), 0) : 0;
+// matches of a clause in the text of a paragraph or, if it has none, in its footnotes, where a match counts half
+const clauseCount = (cl, i) => { const sum = n => cl.reduce((c, t) => c + n(t.re) * (t.phrase ? 2 : 1), 0); return sum(re => countMatches(re, FOLD[i])) || sum(re => inNotes(re, i)) / 2; };
 
 /* ---------- search ---------- */
 function run(resetPage = true) {
@@ -940,25 +945,27 @@ function run(resetPage = true) {
       if (from < 0) continue;
       for (let i = from; i < d.s + (R.opOnly && d.oz || d.c); i++) {
         const f = FOLD[i]; if (f === undefined) continue;
-        let ok = true, score = 0;
-        for (const t of P.nots) { t.re.lastIndex = 0; if (t.re.test(f)) { ok = false; break; } }
+        let ok = true, score = 0, fn = false;  // fn: words found only in the footnotes
+        for (const t of P.nots) if (countMatches(t.re, f) || inNotes(t.re, i)) { ok = false; break; }
         if (!ok) continue;
         for (const cl of P.clauses) {
-          let c = 0; for (const t of cl) c += countMatches(t.re, f) * (t.phrase ? 2 : 1);
+          const c = clauseCount(cl, i);
           if (!c) { ok = false; break; }
           score += Math.min(c, 6);
+          if (FNOTES[i] && !cl.some(t => countMatches(t.re, f))) fn = true;
         }
         if (!ok) continue;
         if (P.clauses.length === 0) score = 1;
         score = score / (1 + Math.log(1 + f.length / 700));
-        hits.push({i, d, score});
+        hits.push({i, d, score, fn});
       }
     }
+    // of an original whose translation is listed, only what its footnotes alone say: a translation has no footnotes
+    const at = h => (h.d.mt ? h.d.orig : h.d.id) + '#' + (h.i - h.d.s), th = hits.filter(h => h.d.mt), trs = new Set(th.map(h => h.d.orig)), tat = new Set(th.map(at));
+    const hs = hits.filter(h => !trs.has(h.d.id) || h.fn && !tat.has(at(h)));
     const byDoc = new Map();
-    for (const h of hits) { if (!byDoc.has(h.d.i)) byDoc.set(h.d.i, {d: h.d, hits: [], best: 0}); const g = byDoc.get(h.d.i); g.hits.push(h); g.best = Math.max(g.best, h.score); }
-    const gs = [...byDoc.values()], trs = new Set(gs.filter(g => g.d.mt).map(g => g.d.orig));
-    const keep = gs.filter(g => g.d.mt || !trs.has(g.d.id)), kept = new Set(keep.map(g => g.d.i)), hs = hits.filter(h => kept.has(h.d.i));
-    res = {mode: 'paras', hits: hs, groups: keep, n: hs.length, P, R};
+    for (const h of hs) { if (!byDoc.has(h.d.i)) byDoc.set(h.d.i, {d: h.d, hits: [], best: 0}); const g = byDoc.get(h.d.i); g.hits.push(h); g.best = Math.max(g.best, h.score); }
+    res = {mode: 'paras', hits: hs, groups: [...byDoc.values()], n: hs.length, P, R};
   }
   res.note = [...P.notes, res.note].filter(Boolean).join(' · ');
   S.res = res;
@@ -1007,11 +1014,17 @@ function ptext(row, P) {
   for (const [off, n] of row[5]) { out += hl(row[4].slice(at, off), P) + `<sup class="fnm">${n}</sup>`; at = off; }
   return out + hl(row[4].slice(at), P);
 }
-function fnList(row) {
+const notesOf = row => [...new Map((row[5] || []).map(([, n, t]) => [n, t]))];  // [[n, note], ...], a note with two markers once
+function fnList(row, P) {
   if (!row[5]) return '';
-  const seen = new Set(), li = [];
-  for (const [, n, t] of row[5]) if (!seen.has(n)) { seen.add(n); li.push(`<li><span class="fnn">${n}</span><span>${esc(t)}</span></li>`); }
-  return `<ol class="fnl" aria-label="Footnotes">${li.join('')}</ol>`;
+  return `<ol class="fnl" aria-label="Footnotes">${notesOf(row).map(([n, t]) => `<li><span class="fnn">${n}</span><span>${hl(t, P)}</span></li>`).join('')}</ol>`;
+}
+// in a result: the footnotes with the searched words that the text of the paragraph does not have
+function fnHits(i, P, max, limit) {
+  if (!FNOTES[i]) return '';
+  const miss = P.clauses.filter(cl => !cl.some(t => countMatches(t.re, FOLD[i]))).flat(), ns = notesOf(PARAS[i]).filter((_, k) => miss.some(t => countMatches(t.re, FNOTES[i][k])));
+  if (!ns.length) return '';
+  return `<ol class="fnl fnh" aria-label="Footnotes with the words searched">${ns.slice(0, max).map(([n, t]) => `<li><span class="fnn">fn ${n}</span><span>${hl(t, P, limit)}</span></li>`).join('')}${ns.length > max ? `<li><span></span><span>and ${ns.length - max} more</span></li>` : ''}</ol>`;
 }
 function citation(d, row) {
   const num = d.num.replace('App. Nos.', 'App Nos').replace('App. No.', 'App No');
@@ -1070,12 +1083,12 @@ function hitHTML(h, k, P) {
   const row = PARAS[h.i], d = h.d, head = HEADS[row[3]];
   return `<article class="hit" data-di="${d.i}" data-at="${h.i}"><div class="lcol"><span class="no">№ ${String(k).padStart(2, '0')}</span>${numLabel(row)}</div>
     <div><div class="head"><a class="ctitle" href="#doc-${esc(d.id)}" data-drawer="${d.i}" data-at="${h.i}">${esc(d.name)}</a><span class="meta">${esc(d.aus || d.t)} · ${esc(d.b)}${d.mt ? ' · <span style="color:var(--ochre)">machine translation</span>' : ''}</span><span class="date">${dshort(d)}</span></div>
-    <p class="ptext">${head ? `<span class="hd">${esc(head)}</span>` : ''}<span data-full="${h.i}">${hl(row[4], P, 720)}</span></p>
+    <p class="ptext">${head ? `<span class="hd">${esc(head)}</span>` : ''}<span data-full="${h.i}">${hl(row[4], P, 720)}</span></p>${fnHits(h.i, P, 3, 400)}
     <div class="acts">${row[4].length > 720 ? `<button class="ab" data-expand="${h.i}" type="button">Full paragraph</button>` : ''}<button class="ab" data-open="${d.i}" data-at="${h.i}" type="button">Open decision</button><a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a>${cwcBtn(d, h.i)}<button class="ab" data-cite="${d.i}" data-row="${h.i}" type="button">Copy citation</button>${svBtn(d, h.i)}${inflHTML(d)}</div></div></article>`;
 }
 function caseHTML(g, k, P) {
   const d = g.d, shown = g.hits.slice(0, 3);
-  const minis = shown.map(h => { const row = PARAS[h.i]; return `<div class="mini"><a href="#doc-${esc(d.id)}" data-drawer="${d.i}" data-at="${h.i}">${row[1] != null ? '¶ ' + row[1] : pgl(row, ' ')}</a>${hl(row[4], P, 300)}</div>`; }).join('');
+  const minis = shown.map(h => { const row = PARAS[h.i]; return `<div class="mini"><a href="#doc-${esc(d.id)}" data-drawer="${d.i}" data-at="${h.i}">${row[1] != null ? '¶ ' + row[1] : pgl(row, ' ')}</a>${hl(row[4], P, 300)}${fnHits(h.i, P, 1, 240)}</div>`; }).join('');
   const parent = d.dec && BY_ID[d.dec] ? `<p class="sub">Opinion on: <a href="#doc-${esc(d.dec)}" data-open="${BY_ID[d.dec].i}">${esc(BY_ID[d.dec].t)}</a></p>` : '';
   return `<article class="case" data-di="${d.i}" data-at="${g.hits[0] ? g.hits[0].i : ''}"><div class="lcol"><span class="no">№ ${String(k).padStart(2, '0')}</span><span class="bodytag">${BODY_TAG[d.b]}</span></div>
     <div><div class="head"><a class="ctitle" href="#doc-${esc(d.id)}" data-drawer="${d.i}" data-at="${g.hits[0] ? g.hits[0].i : ''}">${esc(d.name)}</a><span class="date">${dshort(d)}</span></div>
@@ -1142,7 +1155,7 @@ function render() {
     $('#r-sub').textContent = `Sorted ${sortName}${r.R.opOnly ? ' · operative parts only' : ''}${r.note ? ' · ' + r.note : ''}${allLoaded ? '' : ' · still loading paragraphs, the count will grow'}.`;
     html = groups ? r.groups.slice(0, N).map((g, k) => caseHTML(g, k + 1, r.P)).join('') : r.hits.slice(0, N).map((h, k) => hitHTML(h, k + 1, r.P)).join('');
     $('#qcount').innerHTML = `<b>${r.hits.length.toLocaleString('en')}</b> ¶ matched`;
-    if (!r.hits.length) html = `<div class="empty"><p>No paragraph matches. Check the spelling, drop a word, or widen the filters on the left. Words without <span class="mono">OR</span> must all appear in the same paragraph.</p></div>`;
+    if (!r.hits.length) html = `<div class="empty"><p>No paragraph matches. Check the spelling, drop a word, or widen the filters on the left. Words without <span class="mono">OR</span> must all appear in the same paragraph or its footnotes.</p></div>`;
   }
   if (r.mode === 'docs' && !total) html = `<div class="empty"><p>No document passes these filters. Reset the filters or remove an operator.</p></div>`;
   el.innerHTML = html;
@@ -1177,7 +1190,7 @@ function showDoc(d, at) {
       const row = PARAS[i];
       if (d.op >= 0 && i === d.s + d.op) body += `<div class="opdiv label">Operative part</div>`;
       if (row[3] && row[3] !== lastHead) { body += `<div class="sechead">${esc(HEADS[row[3]])}</div>`; lastHead = row[3]; }
-      body += `<div class="prow${i === at ? ' target' : ''}" id="pr-${i}"><div class="pn">${row[1] != null ? row[1] : pgl(row, '')}</div><div><p>${ptext(row, P)}${orig ? ` <button class="ab" data-fr="${orig.s + (i - d.s)}" data-lang="${esc(orig.lang)}" type="button" title="Show the ${srcLang(d)} original of this paragraph">${esc(orig.lang.toUpperCase())}</button>` : ''}</p>${fnList(row)}<div class="pacts">${cwcBtn(d, i)}<button class="ab" data-cite="${d.i}" data-row="${i}" type="button">Copy citation</button>${svBtn(d, i)}</div></div></div>`;
+      body += `<div class="prow${i === at ? ' target' : ''}" id="pr-${i}"><div class="pn">${row[1] != null ? row[1] : pgl(row, '')}</div><div><p>${ptext(row, P)}${orig ? ` <button class="ab" data-fr="${orig.s + (i - d.s)}" data-lang="${esc(orig.lang)}" type="button" title="Show the ${srcLang(d)} original of this paragraph">${esc(orig.lang.toUpperCase())}</button>` : ''}</p>${fnList(row, P)}<div class="pacts">${cwcBtn(d, i)}<button class="ab" data-cite="${d.i}" data-row="${i}" type="button">Copy citation</button>${svBtn(d, i)}</div></div></div>`;
     }
   }
   const alOnly = (d.al || []).filter(c => !d.v.includes(c) && !d.nv.includes(c));
@@ -1209,16 +1222,18 @@ function citesHTML(d) {
   if (!ct.length && !cb.length) return '';
   const lab = row => row ? (row[1] != null ? '¶&nbsp;' + row[1] : pgl(row)) : '¶';
   const who = o => `<a href="#doc-${esc(o.id)}" data-open="${o.i}">${esc(o.name)}</a> <span class="note">${esc(o.t.toLowerCase())}${o.y ? ', ' + o.y : ''}</span>`;
-  const here = ks => ks.map(k => `<a href="#pr-${d.s + k}" data-jump="${d.s + k}">${lab(PARAS[d.s + k])}</a>`).join(', ');
-  const there = (o, ks) => ks.map(k => `<a href="#doc-${esc(o.id)}" data-open="${o.i}" data-at="${o.s + k}">${lab(PARAS[o.s + k])}</a>`).join(', ');
+  // an entry: [document, positions, those where the citation is in a footnote, those where it is in the text]
+  const fn = ([, , f, t], k) => f && f.includes(k) ? `<span class="cfn">${t.includes(k) ? ' + fn' : ' fn'}</span>` : '';
+  const here = e => e[1].map(k => `<a href="#pr-${d.s + k}" data-jump="${d.s + k}">${lab(PARAS[d.s + k])}</a>${fn(e, k)}`).join(', ');
+  const there = (o, e) => e[1].map(k => `<a href="#doc-${esc(o.id)}" data-open="${o.i}" data-at="${o.s + k}">${lab(PARAS[o.s + k])}</a>${fn(e, k)}`).join(', ');
   const list = (arr, f) => `<ul class="clist">${arr.map(f).join('')}</ul>`;
   const instr = k => k === 'soft' || k === 'res';  // general comments, guidelines and resolutions are listed apart from decisions
   const cd = ct.filter(([b]) => !instr(DOCS[b].kind)), cs = ct.filter(([b]) => instr(DOCS[b].kind));
   const law = k => k === 'decision' || k === 'opinion';  // cited by decisions and separate opinions; the other documents that cite it apart
-  const by = (arr, one, many) => arr.length ? `<details${arr.length <= 8 ? ' open' : ''}><summary>Cited by ${arr.length} ${arr.length === 1 ? one : many}</summary>${list(arr, ([a, ks]) => `<li>${who(DOCS[a])} · ${there(DOCS[a], ks)}</li>`)}</details>` : '';
-  return `<div class="citebox"><span class="label">Citations (found automatically)</span>
-    ${cd.length ? `<details${cd.length <= 8 ? ' open' : ''}><summary>Cites ${cd.length} decision${cd.length === 1 ? '' : 's'}</summary>${list(cd, ([b, ks]) => `<li>${who(DOCS[b])} · here in ${here(ks)}</li>`)}</details>` : ''}
-    ${cs.length ? `<details${cs.length <= 8 ? ' open' : ''}><summary>Cites ${cs.length} general comment${cs.length === 1 ? '' : 's'}, guideline${cs.length === 1 ? '' : 's'} or resolution${cs.length === 1 ? '' : 's'}</summary>${list(cs, ([b, ks]) => `<li>${who(DOCS[b])} · here in ${here(ks)}</li>`)}</details>` : ''}
+  const by = (arr, one, many) => arr.length ? `<details${arr.length <= 8 ? ' open' : ''}><summary>Cited by ${arr.length} ${arr.length === 1 ? one : many}</summary>${list(arr, e => `<li>${who(DOCS[e[0]])} · ${there(DOCS[e[0]], e)}</li>`)}</details>` : '';
+  return `<div class="citebox"><span class="label">Citations (found automatically)</span>${[...ct, ...cb].some(e => e[2]) ? `<span class="note">fn: the citation is in a footnote of the paragraph; + fn: in the text and in a footnote.</span>` : ''}
+    ${cd.length ? `<details${cd.length <= 8 ? ' open' : ''}><summary>Cites ${cd.length} decision${cd.length === 1 ? '' : 's'}</summary>${list(cd, e => `<li>${who(DOCS[e[0]])} · here in ${here(e)}</li>`)}</details>` : ''}
+    ${cs.length ? `<details${cs.length <= 8 ? ' open' : ''}><summary>Cites ${cs.length} general comment${cs.length === 1 ? '' : 's'}, guideline${cs.length === 1 ? '' : 's'} or resolution${cs.length === 1 ? '' : 's'}</summary>${list(cs, e => `<li>${who(DOCS[e[0]])} · here in ${here(e)}</li>`)}</details>` : ''}
     ${by(cb.filter(([a]) => law(DOCS[a].kind)), 'decision or separate opinion', 'decisions and separate opinions')}
     ${by(cb.filter(([a]) => !law(DOCS[a].kind)), 'resolution or other document', 'resolutions and other documents')}</div>`;
 }
@@ -1265,7 +1280,7 @@ function markActive() {
 }
 function drRow(d, i, on, P) {
   const row = PARAS[i];
-  return `<div class="dr-p${on ? ' on' : ''}"><div class="dr-n">${row[1] != null ? '¶&nbsp;' + row[1] : pgl(row)}</div><div><p>${ptext(row, P)}</p>${fnList(row)}
+  return `<div class="dr-p${on ? ' on' : ''}"><div class="dr-n">${row[1] != null ? '¶&nbsp;' + row[1] : pgl(row)}</div><div><p>${ptext(row, P)}</p>${fnList(row, P)}
     <div class="dr-acts">${cwcBtn(d, i)}<button class="ab" data-cite="${d.i}" data-row="${i}" type="button">Copy citation</button>${svBtn(d, i)}<a class="ab" href="${esc(pdfUrl(d, row[2]))}" target="_blank" rel="noopener">${row[2] === 0 ? 'Web page' : 'PDF p.&nbsp;' + row[2]} ↗</a></div></div></div>`;
 }
 function renderDrawer(center) {
@@ -1637,7 +1652,7 @@ function about() {
   <p>The Commission's concluding observations and recommendations on the reports States submit under Article 62 of the Charter come from the same library (the "State Reports &amp; Concluding Observations" collection; the reports themselves are not included). Each is shown in English when the library has an English text, else in French; the library's language labels were checked against the text, and two scanned ones were read by OCR. Their paragraph numbers are those of the document. The library does not yet hold the concluding observations of every State (on 27 November 2026 it had those of States from Angola to Mauritania), and the monthly check of this search engine reports new ones. Their themes, and the labels the UN's Universal Human Rights Index would give them, were added by a language model in December 2026 (see Themes).</p></section>
   <section class="ab-part"><div class="ab-pk">How it was made</div>
   <h2>How the text was prepared</h2>
-  <p>Born-digital PDFs are read from their own text layer. Scans are read again with an OCR model (Chandra OCR 2), because the text layer they carry is too poor to search. Paragraphs are found by their numbers: the longest consistent sequence of numbered paragraphs in a document is taken as its structure, and running heads, footers and signature blocks are left out. The footnotes of the decisions and separate opinions of the Commission and the Court are shown under the paragraph that holds their marker (in some older decisions of the Commission, they come from the endnotes after the decision). Documents without numbered paragraphs (some early Commission decisions and many separate opinions) are split by page. Where a scanned page had handwritten marks (the judges' initials in the margin, signatures, stamps), the OCR model sometimes described them in words ("Handwritten signatures and initials, including …"); these descriptions, found paragraph by paragraph by a language model and checked to occur word for word, are removed, and so are the six-digit page stamps of the Court's scans and three passages the model invented in one scanned decision.</p>
+  <p>Born-digital PDFs are read from their own text layer. Scans are read again with an OCR model (Chandra OCR 2), because the text layer they carry is too poor to search. Paragraphs are found by their numbers: the longest consistent sequence of numbered paragraphs in a document is taken as its structure, and running heads, footers and signature blocks are left out. The footnotes of the decisions and separate opinions of the Commission and the Court are shown under the paragraph that holds their marker (in some older decisions of the Commission, they come from the endnotes after the decision). Search reads them together with the paragraph, and a word found only in a footnote has half the weight of a word in the text, while Ask and Check read only the text. Documents without numbered paragraphs (some early Commission decisions and many separate opinions) are split by page. Where a scanned page had handwritten marks (the judges' initials in the margin, signatures, stamps), the OCR model sometimes described them in words ("Handwritten signatures and initials, including …"); these descriptions, found paragraph by paragraph by a language model and checked to occur word for word, are removed, and so are the six-digit page stamps of the Court's scans and three passages the model invented in one scanned decision.</p>
   <p>Checked against the OCR of the same documents, the text layer of born-digital files differs in about 0.3% of words. A manual check of 25 OCR paragraphs (1,853 words) against the scans found no word errors.</p>
   <p>Documents published only in French or Portuguese (${mtParts()}) can also be read in an unofficial English machine translation. Language models translated them paragraph by paragraph, with a glossary of the Commission's terms and examples of its official translations, and a script checked that no paragraph, number or date was lost. The translations are searched by default. When a document and its translation both match, it is listed once: as the translation when words are searched, and as the original when documents are listed by filters or operators (untick “English translations of documents not published in English” under More filters to leave the translations out). They are labelled on every result and in every citation, and each paragraph shows its original text on request, since the original is the text to quote.</p>
   <h2>Findings of violation</h2>
@@ -1655,7 +1670,7 @@ function about() {
   <p>For readers who know the UN's Universal Human Rights Index (UHRI), the second reading also gave each decision, resolution and concluding observations the UHRI themes and groups of persons it deals with, each with a quotation checked against the text. The page of a document lists them, each linked to the UN's recommendations to the same State on that subject in UHRI+; general comments and guidelines, which were not read again, show the UHRI equivalents of their themes. The Theme filter has a switch to UHRI, to find documents by a UHRI theme or by affected persons (UHRI's name for its groups of persons); the results then show their UHRI labels. The table below gives, for each theme, the UHRI themes and groups of persons on the same subject. Most themes have the same subject as a UHRI theme or cover several of them. Human rights defenders, Indigenous peoples, Women and girls, Children and youth, Persons with disabilities, and Migrants and refugees are groups of persons in UHRI. The four procedural themes and Constitutional amendment have no equivalent there (UHRI's "Constitutional &amp; legislative framework" concerns bringing treaties into national law). The second reading was made without the themes in view, and 88% of the decisions' themes that have an equivalent came with at least one of its labels. Where a theme has the same subject as a UHRI theme and the second reading did not give that UHRI theme (134 times, 34 of them Death penalty), it was added with the theme's own quotation.</p>
   <details class="more"><summary class="label">The themes and their equivalents in UHRI</summary>${uhriTable()}</details>
   <h2>Citations between decisions</h2>
-  <p>Each decision lists the decisions of the Commission and the Court that it cites and those that cite it, with the paragraphs in which the citation appears. The citations are found by the same rules as in Check (communication and application numbers, names such as "X v State", and "cited above") in the paragraphs and in their footnotes, and French decisions are read through their English translation. A citation counts only if it points to a decision in another case. Lists of numbers ("Communications 25/89, 47/90, 56/91") count for all the cases in them. When a case has several decisions, the date, the year or the kind of decision written in the citation shows which one is meant, and otherwise the link goes to the decision on the merits. When several cases share a name (for instance, three communications of Zimbabwe Lawyers for Human Rights against Zimbabwe) and the citation gives no number, it is left out, so the counts are a lower bound. Short names such as "the Jawara case" or "the Zongo judgment" count when the name fits the applicant of exactly one earlier case that has more than orders (a few names that are not the applicant's, such as Ogoni for SERAC, Ogiek and Endorois, are set by hand); names of States and of other courts are ignored. In a sample of 30 such citations, all were right. A citation by name alone goes to the case whose applicant's name it matches best, against the States it names. A decision is not linked to a later decision: the link goes to the decision the case had reached by then, and a name alone that fits only a later decision (another case of the same name) or a decision striking a case out is left out.</p>
+  <p>Each decision lists the decisions of the Commission and the Court that it cites and those that cite it, with the paragraphs in which the citation appears. The citations are found by the same rules as in Check (communication and application numbers, names such as "X v State", and "cited above") in the paragraphs and in their footnotes, and French decisions are read through their English translation. On the page of a decision, "fn" marks a paragraph with the citation in a footnote ("+ fn": in the text and in a footnote). A citation counts only if it points to a decision in another case. Lists of numbers ("Communications 25/89, 47/90, 56/91") count for all the cases in them. When a case has several decisions, the date, the year or the kind of decision written in the citation shows which one is meant, and otherwise the link goes to the decision on the merits. When several cases share a name (for instance, three communications of Zimbabwe Lawyers for Human Rights against Zimbabwe) and the citation gives no number, it is left out, so the counts are a lower bound. Short names such as "the Jawara case" or "the Zongo judgment" count when the name fits the applicant of exactly one earlier case that has more than orders (a few names that are not the applicant's, such as Ogoni for SERAC, Ogiek and Endorois, are set by hand); names of States and of other courts are ignored. In a sample of 30 such citations, all were right. A citation by name alone goes to the case whose applicant's name it matches best, against the States it names. A decision is not linked to a later decision: the link goes to the decision the case had reached by then, and a name alone that fits only a later decision (another case of the same name) or a decision striking a case out is left out.</p>
   <p>Citations of the general comments and guidelines are found by their names ("Robben Island Guidelines", "Luanda Guidelines", "Principles and Guidelines on the Right to a Fair Trial") and count only in decisions adopted after them. "General Comment No. 4" may also be a comment of a UN committee, so it counts only when nothing next to it names a UN committee or treaty and the Commission, the Charter or the subject of the Commission's comment is named nearby.</p>
   <p>Citations of the resolutions of the Commission are found by their number ("ACHPR/Res.275 (LV) 2014") in all the documents, and by their full title in decisions and separate opinions. The session, the year and the title written next to the number are compared with those of the resolution, and a number with the title of another resolution is left out. Some of the numbers cited belong to resolutions which are not in this database.</p>
   <h2>Ask: search by meaning</h2>
